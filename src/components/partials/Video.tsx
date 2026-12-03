@@ -25,6 +25,10 @@ import ListItemVideo from "components/template/List/ListItem/ListItemVideo";
 import style from "components/partials/Video.module.scss";
 import Button from "./Button";
 
+// The Person node in components/SiteJsonLd, which every page carries
+const PERSON_JSON_LD_ID = "https://musicbrainz.org/artist/56639e59-2bb5-40bd-9d5a-97d964298b6f";
+const OWN_YOUTUBE_CHANNEL = "@BenjaminDehli";
+
 const Video = ({
     video,
     fullscreen = false,
@@ -68,22 +72,24 @@ const Video = ({
             uploadDate: videoDate,
             // Not every video is on Dehli Musikk's own channel: several were published
             // by the artist or label, so the channel is named per video rather than
-            // attributing all of them to one account.
-            publisher: {
-                "@type": "Organization",
-                name: video.youTubeUser?.trim(),
-                url: `https://www.youtube.com/${video.youTubeChannelId}`
-            }
+            // attributing all of them to one account. The own channel is Benjamin
+            // Dehli's, listed in his Person node's sameAs, so those videos point at
+            // that node instead of describing him again as an Organization.
+            publisher:
+                video.youTubeChannelId === OWN_YOUTUBE_CHANNEL
+                    ? { "@id": PERSON_JSON_LD_ID }
+                    : {
+                          "@type": "Organization",
+                          name: video.youTubeUser?.trim(),
+                          url: `https://www.youtube.com/${video.youTubeChannelId}`
+                      }
         };
         if (video.copyright) {
             snippet.thumbnail.license = "https://creativecommons.org/licenses/by/4.0/legalcode";
             snippet.thumbnail.acquireLicensePage = "https://www.dehlimusikk.no/#contact";
             snippet.thumbnail.copyrightNotice = "Benjamin Dehli";
             snippet.thumbnail.creditText = "Dehli Musikk";
-            snippet.thumbnail.creator = {
-                "@type": "Person",
-                name: "Benjamin Dehli"
-            };
+            snippet.thumbnail.creator = { "@id": PERSON_JSON_LD_ID };
         }
         if (video.clips) {
             snippet.hasPart = video.clips.map((clip) => {
