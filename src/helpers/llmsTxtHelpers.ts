@@ -65,7 +65,7 @@ const llmsFileNames = (lang: Lang) => ({
 const copy = {
     no: {
         summary:
-            "> Dehli Musikk er et enkeltpersonsforetak drevet av Benjamin Dehli i Bø i Telemark. Foretaket tilbyr spilling av tangentinstrumenter på låter for artister og band, og selger virtuelle samplede instrumenter og patch-bibliotek.",
+            "> Dehli Musikk er et enkeltpersonforetak drevet av Benjamin Dehli i Bø i Telemark. Foretaket tilbyr spilling av tangentinstrumenter på låter for artister og band, og selger virtuelle samplede instrumenter og patch-bibliotek.",
         /*
          * The path segments are English in both languages - the Norwegian
          * product list is /products/, not /produkter/ - so this says so

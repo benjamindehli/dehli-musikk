@@ -3,7 +3,7 @@ import { getLanguageSlug } from "lib/i18n";
 import type { Lang } from "lib/pageMetadata";
 
 const localBusinessDescriptions: Record<Lang, string> = {
-    no: "Dehli Musikk er et enkeltpersonsforetak i Bø i Telemark, drevet av Benjamin Dehli siden 2019, som tilbyr spilling av tangentinstrumenter på låter for artister og band.",
+    no: "Dehli Musikk er et enkeltpersonforetak i Bø i Telemark, drevet av Benjamin Dehli siden 2019, som tilbyr spilling av tangentinstrumenter på låter for artister og band.",
     en: "Dehli Musikk is a local music business based in Bø i Telemark, Norway. Founded by Benjamin Dehli in 2019, it offers keyboard instrument tracks on recordings for artists and bands."
 };
 

@@ -124,7 +124,7 @@ const EQUIPMENT_TYPES: EquipmentTypeKey[] = ["instruments", "effects", "amplifie
 const translations: Record<Lang, Translations> = {
     no: {
         siteDescription:
-            "Dehli Musikk er et enkeltpersonsforetak drevet av Benjamin Dehli i Bø i Telemark som tilbyr spilling av tangentinstrumenter på låter for artister og band, og som selger virtuelle sample-baserte instrumenter og patch-biblioteker.",
+            "Dehli Musikk er et enkeltpersonforetak drevet av Benjamin Dehli i Bø i Telemark som tilbyr spilling av tangentinstrumenter på låter for artister og band, og som selger virtuelle sample-baserte instrumenter og patch-biblioteker.",
         home: "Dehli Musikk",
         homeDescription:
             "Dehli Musikk spiller inn tangentinstrumenter for artister og band, og lager plugins og sampleinstrumenter. Drevet av Benjamin Dehli i Bø i Telemark.",
@@ -388,7 +388,9 @@ const equipmentItemLine = (item: EquipmentItemData, equipmentType: string, lang:
 
 const homeIntro: Record<Lang, (languageSlug: string) => string[]> = {
     no: (languageSlug: string) => [
-        "Dehli Musikk er et enkeltpersonsforetak drevet av keyboardist og produsent Benjamin Dehli og tilbyr spilling av tangentinstrumenter på låter for artister og band.",
+        "Dehli Musikk er et enkeltpersonforetak i Bø i Telemark, drevet av keyboardist og produsent Benjamin Dehli. Foretaket spiller inn tangentinstrumenter på låter for artister og band, og lager virtuelle instrumenter og plugins.",
+        "",
+        `[Produktene](${WEBSITE_URL}/${languageSlug}products/) er sampleinstrumenter spilt inn fra ekte instrumenter, patchbiblioteker for Yamaha DX7 og gratis plugins med åpen kildekode. Sampleinstrumentene finnes som VST3, AU og Standalone for macOS, og i en versjon for den gratis Decent Sampler-pluginen, som også dekker Windows og Linux.`,
         "",
         "Har du en låt som skal spilles inn og mangler tangenter, ta gjerne kontakt på [Facebook](https://www.facebook.com/DehliMusikk/) eller [e-post](mailto:superelg@gmail.com).",
         "",
@@ -396,7 +398,9 @@ const homeIntro: Record<Lang, (languageSlug: string) => string[]> = {
         ""
     ],
     en: (languageSlug: string) => [
-        "Dehli Musikk is a sole proprietorship run by keyboard player and producer Benjamin Dehli and offers keyboard instrument tracks on recordings for artists and bands.",
+        "Dehli Musikk is a sole proprietorship in Bø i Telemark, Norway, run by keyboard player and producer Benjamin Dehli. It records keyboard instrument tracks for artists and bands, and makes virtual instruments and plugins.",
+        "",
+        `The [products](${WEBSITE_URL}/${languageSlug}products/) are sample instruments recorded from real instruments, patch libraries for the Yamaha DX7, and free, open source plugins. The sample instruments come as VST3, AU and Standalone for macOS, and as a version for the free Decent Sampler plugin, which also covers Windows and Linux.`,
         "",
         "If you're recording a song and want some keyboard instrument tracks, feel free to contact me on [Facebook](https://www.facebook.com/DehliMusikk/) or [email](mailto:superelg@gmail.com).",
         "",
