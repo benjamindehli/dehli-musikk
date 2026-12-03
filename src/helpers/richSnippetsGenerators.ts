@@ -7,9 +7,11 @@ import { getMinimumPrice, getPriceCurrency } from "./productPricing";
 import { convertToUrlFriendlyString } from "./urlFormatter";
 import { formatProductFormats } from "./productSpecs";
 import { thumbnailUrl } from "./thumbnailUrls";
+import { getYouTubeId } from "./youTube";
 
 // Data
 import countryCodes from "data/countryCodes";
+import videos from "data/videos";
 
 // The LocalBusiness node in components/SiteJsonLd, which every page carries
 const SITE_JSON_LD_ID = "https://www.dehlimusikk.no/";
@@ -73,6 +75,50 @@ function generateSoftwareApplicationProperties(product: Product) {
     };
 }
 
+/*
+ * The demo video, as the same node its own page describes. Every product demo is
+ * also in the videos collection, which knows what the product's copy does not:
+ * the duration, the video's own thumbnail and the date it was published. So the
+ * product points at that node by its @id - the theater page's, Norwegian slug, as
+ * on the video page itself - and repeats only the properties a video rich result
+ * needs, so a consumer that does not follow the @id still has a complete video.
+ *
+ * embedUrl rather than contentUrl: contentUrl is meant for the media file, and a
+ * YouTube watch page is not one. The description is left to the video page; it
+ * is long, and the products list page carries every product's snippet.
+ *
+ * A product whose video is not in the collection keeps the authored fields, so
+ * a demo added to a product before its video entry still says something true.
+ */
+function generateProductVideoSnippet(product: Product, languageSlug: string, lang: Lang, productThumbnailSrc: string) {
+    if (!product.video) return null;
+    const youTubeId = getYouTubeId(product.video.contentUrl);
+    const embedUrl = youTubeId ? `https://www.youtube.com/embed/${youTubeId}` : undefined;
+    const demo = youTubeId ? videos.find((video) => video.youTubeId === youTubeId) : undefined;
+
+    if (!demo) {
+        return {
+            "@type": "VideoObject",
+            name: product.video.name?.[lang],
+            description: product.video.description?.[lang],
+            thumbnailUrl: productThumbnailSrc,
+            uploadDate: product.video.uploadDate ? `${product.video.uploadDate}T18:00:00Z` : undefined,
+            embedUrl
+        };
+    }
+
+    return {
+        "@type": "VideoObject",
+        "@id": `https://www.dehlimusikk.no/videos/${convertToUrlFriendlyString(demo.title.no)}/video/`,
+        name: demo.title[lang],
+        url: `https://www.dehlimusikk.no/${languageSlug}videos/${convertToUrlFriendlyString(demo.title[lang])}/video/`,
+        embedUrl,
+        duration: demo.duration,
+        thumbnailUrl: `https://www.dehlimusikk.no${thumbnailUrl("/data/videos/web", demo.thumbnailFilename, 540, "jpg")}`,
+        uploadDate: new Date(demo.timestamp).toISOString()
+    };
+}
+
 export function generateProductSnippet(product: Product, languageSlug: string, selectedLanguageKey: Lang) {
     const productId = convertToUrlFriendlyString(product.title);
 
@@ -94,16 +140,7 @@ export function generateProductSnippet(product: Product, languageSlug: string, s
         .filter(Boolean)
         .map((image) => `https://www.dehlimusikk.no/product-images/${image}`);
 
-    const video = product?.video
-        ? {
-              "@type": "VideoObject",
-              name: product?.video?.name?.[selectedLanguageKey],
-              description: product?.video?.description?.[selectedLanguageKey],
-              thumbnailUrl: productThumbnailSrc,
-              uploadDate: product?.video?.uploadDate ? `${product?.video?.uploadDate}T18:00:00Z` : undefined,
-              contentUrl: product?.video?.contentUrl
-          }
-        : null;
+    const video = generateProductVideoSnippet(product, languageSlug, selectedLanguageKey, productThumbnailSrc);
 
     const softwareApplicationProperties = generateSoftwareApplicationProperties(product);
 
