@@ -78,6 +78,12 @@ jobs:
       # blocked by a commit from weeks earlier. This job exists to find that
       # commit instead. It does not upload an artifact: buildAndDeploy.yml
       # rebuilds from the tag, and that build is the one that ships.
+      # Same step as in buildAndDeploy.yml, so the build checked here states
+      # the versions the release will.
+      - name: Fetch Product Versions
+        run: yarn versions:fetch
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - name: Build
         run: yarn build
       - name: Verify Markup Assets

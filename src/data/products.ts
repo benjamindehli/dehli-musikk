@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import type { Product } from "types/content";
 import allProductsJson from "./products/data/all.json";
 
@@ -12,7 +14,32 @@ import allProductsJson from "./products/data/all.json";
  * first product that carries a field becomes a data change rather than a data
  * change plus a type puzzle.
  */
-const allProducts: Product[] = allProductsJson;
+const authoredProducts: Product[] = allProductsJson;
+
+/*
+ * Version numbers come from each product's latest GitHub release, written to
+ * versions.json by scripts/fetch-product-versions.mjs before the build. The file
+ * is generated and gitignored, so it is read rather than imported: a checkout
+ * that has not fetched yet - typecheck, lint, a local build - still compiles and
+ * simply states no versions.
+ *
+ * A fetched version wins over an authored one. The plugins release far more
+ * often than the site, so a number typed into the admin is the one likely to be
+ * stale; the authored field remains for a product without a GitHub release.
+ */
+function readFetchedVersions(): Record<string, string> {
+    try {
+        return JSON.parse(fs.readFileSync(path.join(process.cwd(), "src/data/products/data/versions.json"), "utf8"));
+    } catch {
+        return {};
+    }
+}
+
+const fetchedVersions = readFetchedVersions();
+
+const allProducts: Product[] = authoredProducts.map((product) =>
+    fetchedVersions[product.title] ? { ...product, softwareVersion: fetchedVersions[product.title] } : product
+);
 
 // Derived, not maintained: see the note in data/posts.js
 const LATEST_COUNT = 3;

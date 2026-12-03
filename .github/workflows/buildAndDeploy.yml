@@ -34,6 +34,15 @@ jobs:
       # and never says why.
       - name: Verify Product Gallery Images
         run: yarn verify:images
+      # Before the build, which reads the result. The token is the job's own
+      # read-only one and is handed to this step alone, not to the build, so no
+      # build dependency can see it. It only lifts the API rate limit: runners
+      # share addresses, and the unauthenticated limit is per address. The
+      # script never fails, a product it cannot look up just states no version.
+      - name: Fetch Product Versions
+        run: yarn versions:fetch
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - name: Build
         run: yarn build
         env:
