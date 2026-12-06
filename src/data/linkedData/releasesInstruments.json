@@ -439,5 +439,8 @@
   {"releaseId": "wolf-moon-fever-digging-into-my-past", "equipmentId": "carola-dragspel-3-koerigt"},
   {"releaseId": "wolf-moon-fever-digging-into-my-past", "equipmentId": "hohner-clavinet-d6"},
   {"releaseId": "wolf-moon-fever-sea-of-green", "equipmentId": "wurlitzer-200a"},
-  {"releaseId": "wolf-moon-fever-the-keeper-of-the-lighthouse", "equipmentId": "hammond-c3"}
+  {"releaseId": "wolf-moon-fever-the-keeper-of-the-lighthouse", "equipmentId": "hammond-c3"},
+  {"releaseId": "wolf-moon-fever-sleep", "equipmentId": "hammond-c3"},
+  {"releaseId": "wolf-moon-fever-sleep", "equipmentId": "logan-string-melody-ii"},
+  {"releaseId": "wolf-moon-fever-sleep", "equipmentId": "wurlitzer-200a"}
 ]
