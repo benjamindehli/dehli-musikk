@@ -5,7 +5,7 @@ import type { ReleaseLinks } from "types/content";
 import { convertToUrlFriendlyString } from "helpers/urlFormatter";
 import { IDLE, type FormState } from "@admin/lib/forms";
 import FormStatus from "@admin/components/FormStatus";
-import { deleteRelease, fetchFromOdesli, saveRelease } from "../actions";
+import { deleteRelease, fetchFromSpotify, saveRelease } from "../actions";
 import { RELEASE_PLATFORMS } from "../platforms";
 
 export type Choice = { id: string; label: string };
@@ -43,11 +43,14 @@ export default function ReleaseForm({
 }) {
     const [state, formAction, pending] = useActionState(saveRelease.bind(null, initial.file), IDLE);
     const [deleteState, setDeleteState] = useState<FormState>(IDLE);
-    // The fields an Odesli lookup can fill are controlled, so a lookup can write into them.
+    // The fields a Spotify lookup can fill are controlled, so a lookup can write into them.
     const [spotifyId, setSpotifyId] = useState(initial.spotifyId);
     const [artistName, setArtistName] = useState(initial.artistName);
     const [title, setTitle] = useState(initial.title);
     const [thumbnail, setThumbnail] = useState(initial.spotifyThumbnailUrl);
+    const [releaseDate, setReleaseDate] = useState(initial.releaseDate);
+    const [duration, setDuration] = useState(initial.duration);
+    const [isrcCode, setIsrcCode] = useState(initial.isrcCode);
     const [links, setLinks] = useState<ReleaseLinks>(initial.links);
     const [lookup, setLookup] = useState<{ busy: boolean; message?: string }>({ busy: false });
     const isNew = initial.file === null;
@@ -60,21 +63,30 @@ export default function ReleaseForm({
      */
     const lookUp = async () => {
         setLookup({ busy: true });
-        const result = await fetchFromOdesli(spotifyId);
+        const result = await fetchFromSpotify(spotifyId);
         if (!result.ok) {
             setLookup({ busy: false, message: result.error });
             return;
         }
+        const filled: string[] = [];
+        const fill = (label: string, current: string, found: string | undefined, set: (value: string) => void) => {
+            if (!current && found) {
+                set(found);
+                filled.push(label);
+            }
+        };
+        fill("artist", artistName, result.artistName, setArtistName);
+        fill("title", title, result.title, setTitle);
+        fill("release date", releaseDate, result.releaseDate, setReleaseDate);
+        fill("length", duration, result.duration, setDuration);
+        fill("ISRC", isrcCode, result.isrcCode, setIsrcCode);
+        fill("cover", thumbnail, result.thumbnailUrl, setThumbnail);
         const added = Object.keys(result.links).filter((key) => !links[key as keyof ReleaseLinks]);
+        filled.push(...added.map((key) => `${key} link`));
         setLinks((current) => ({ ...result.links, ...Object.fromEntries(Object.entries(current).filter(([, url]) => url)) }));
-        if (!artistName && result.artistName) setArtistName(result.artistName);
-        if (!title && result.title) setTitle(result.title);
-        if (!thumbnail && result.thumbnailUrl) setThumbnail(result.thumbnailUrl);
-        setSpotifyId(spotifyId.replace(/\?.*$/, "").trim());
-        setLookup({
-            busy: false,
-            message: added.length ? `Added ${added.length} link(s): ${added.join(", ")}. Review, then save.` : "Nothing new found."
-        });
+        setSpotifyId(spotifyId.match(/[A-Za-z0-9]{22}(?=\/?(?:\?|$))/)?.[0] ?? spotifyId.trim());
+        const summary = filled.length ? `Filled ${filled.join(", ")}. Review, then save.` : "Nothing new found.";
+        setLookup({ busy: false, message: [summary, ...result.notes].join(" ") });
     };
 
     // See PostForm: submitted by hand so React does not reset the form on errors.
@@ -106,12 +118,12 @@ export default function ReleaseForm({
                         <input name="spotifyId" value={spotifyId} onChange={(event) => setSpotifyId(event.target.value)} required />
                     </label>
                     <button type="button" className="admin-button" onClick={lookUp} disabled={lookup.busy || !spotifyId}>
-                        {lookup.busy ? "Looking up..." : "Fill from Odesli"}
+                        {lookup.busy ? "Looking up..." : "Fill from Spotify"}
                     </button>
                 </div>
                 <p className="admin-hint">
-                    Odesli (song.link) finds the title, artist, cover and the same track on other services. ISRC, genre, length and date are not in
-                    its answer.
+                    Fills the empty fields from Spotify: artist, title, date, length, ISRC and cover, plus the Spotify and Deezer links. Genre and the
+                    other services&apos; links are entered by hand.
                 </p>
                 {lookup.message ? <p className="admin-status admin-status-saved">{lookup.message}</p> : null}
             </fieldset>
@@ -141,15 +153,15 @@ export default function ReleaseForm({
                     </label>
                     <label>
                         Release date
-                        <input type="date" name="releaseDate" defaultValue={initial.releaseDate} required />
+                        <input type="date" name="releaseDate" value={releaseDate} onChange={(event) => setReleaseDate(event.target.value)} required />
                     </label>
                     <label>
                         Length
-                        <input name="duration" defaultValue={initial.duration} required placeholder="5:25" />
+                        <input name="duration" value={duration} onChange={(event) => setDuration(event.target.value)} required placeholder="5:25" />
                     </label>
                     <label>
                         ISRC
-                        <input name="isrcCode" defaultValue={initial.isrcCode} placeholder="DEUJ62100289" />
+                        <input name="isrcCode" value={isrcCode} onChange={(event) => setIsrcCode(event.target.value)} placeholder="DEUJ62100289" />
                     </label>
                 </div>
                 <datalist id="release-genres">

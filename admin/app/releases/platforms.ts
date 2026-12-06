@@ -2,8 +2,8 @@ import type { ReleaseLinks } from "types/content";
 
 /*
  * The streaming and store links a release can carry, most common first. The
- * keys are the ones in the data and in Odesli's linksByPlatform, which is
- * where the old authoring app got them.
+ * keys are the ones in the data, which came from Odesli's linksByPlatform
+ * while its free API was open.
  */
 export const RELEASE_PLATFORMS: { key: keyof ReleaseLinks; label: string }[] = [
     { key: "youtube", label: "YouTube" },

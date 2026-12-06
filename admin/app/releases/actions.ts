@@ -6,7 +6,7 @@ import type { Release, ReleaseAlbum, ReleaseInstrumentLink, ReleaseLinks } from 
 import { convertToUrlFriendlyString } from "helpers/urlFormatter";
 import { deleteReleaseFile, readDataFile, readReleases, RELEASE_FILE, writeDataFile, writeRelease } from "@admin/lib/dataFiles";
 import { fromOsloDate, toOsloDate } from "@admin/lib/dates";
-import { clockToSeconds, secondsToIso } from "@admin/lib/durations";
+import { clockToSeconds, secondsToClock, secondsToIso } from "@admin/lib/durations";
 import { checked, isAbsoluteUrl, Problems, text, texts, type FormState } from "@admin/lib/forms";
 import { RELEASE_PLATFORMS } from "./platforms";
 
@@ -176,42 +176,166 @@ export async function deleteRelease(file: string): Promise<FormState> {
     redirect("/releases/?deleted=" + encodeURIComponent(`${release.artistName} - ${release.title}`));
 }
 
-export type OdesliResult =
-    { ok: true; artistName?: string; title?: string; thumbnailUrl?: string; links: ReleaseLinks } | { ok: false; error: string };
+export type TrackLookup =
+    | {
+          ok: true;
+          artistName?: string;
+          title?: string;
+          thumbnailUrl?: string;
+          releaseDate?: string;
+          duration?: string;
+          isrcCode?: string;
+          links: ReleaseLinks;
+          notes: string[];
+      }
+    | { ok: false; error: string };
+
+const LOOKUP_OPTIONS = { signal: AbortSignal.timeout(15_000), cache: "no-store" } as const;
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+function decodeEntities(value: string): string {
+    return value
+        .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+        .replace(/&#(\d+);/g, (_, decimal) => String.fromCodePoint(Number(decimal)))
+        .replace(/&quot;/g, '"')
+        .replace(/&apos;/g, "'")
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/&amp;/g, "&");
+}
+
+/* Every <meta> tag's name or property, with its content, in page order. */
+function readMetaTags(html: string): [string, string][] {
+    const tags: [string, string][] = [];
+    for (const [tag] of html.matchAll(/<meta\b[^>]*>/gi)) {
+        const key = /\b(?:property|name)="([^"]+)"/i.exec(tag)?.[1];
+        const content = /\bcontent="([^"]*)"/i.exec(tag)?.[1];
+        if (key && content !== undefined) tags.push([key.toLowerCase(), decodeEntities(content).trim()]);
+    }
+    return tags;
+}
+
+type SpotifyPage = { title?: string; artists: string[]; thumbnailUrl?: string; releaseDate?: string; seconds?: number };
 
 /*
- * Looks a Spotify track up on Odesli (song.link), the service the old authoring
- * app used, and returns what it knows: the title, artist, cover image and the
- * same track on the other streaming services. Its platform names are the ones
- * ReleaseLinks already uses. The free API allows about ten lookups a minute.
+ * The public track page, open.spotify.com/track/<id>, describes the track in
+ * its meta tags for link previews: og:title, og:image, music:musician_description,
+ * music:release_date and music:duration (seconds). The Web API would need a
+ * Spotify developer app, which needs an account Spotify lets make one.
  *
- * ISRC, genre, length and release date are not in its response; those still
- * come from the distributor or Spotify.
+ * This depends on Spotify keeping those tags. If they go, the lookup fills
+ * less, and the fields are typed in as before; nothing is saved without review.
  */
-export async function fetchFromOdesli(spotifyId: string): Promise<OdesliResult> {
-    const trackId = spotifyId.replace(/\?.*$/, "").trim();
-    if (!/^[A-Za-z0-9]{22}$/.test(trackId)) return { ok: false, error: "That is not a Spotify track id (22 letters and digits)." };
+async function readSpotifyPage(trackId: string): Promise<SpotifyPage | { error: string }> {
+    const response = await fetch(`https://open.spotify.com/track/${trackId}`, {
+        ...LOOKUP_OPTIONS,
+        headers: { "Accept-Language": "en" }
+    });
+    if (response.status === 404) return { error: "Spotify has no track with that id." };
+    if (!response.ok) return { error: `Spotify answered ${response.status}.` };
+    const tags = readMetaTags(await response.text());
+    const first = (key: string) => tags.find(([name, content]) => name === key && content)?.[1];
 
-    const url = `https://api.song.link/v1-alpha.1/links?url=${encodeURIComponent(`https://open.spotify.com/track/${trackId}`)}&userCountry=NO`;
-    let data: {
-        entityUniqueId?: string;
-        entitiesByUniqueId?: Record<string, { title?: string; artistName?: string; thumbnailUrl?: string }>;
-        linksByPlatform?: Record<string, { url?: string }>;
+    // "2020 Vision · Song · 2021": the artist comes first in og:description.
+    const describedArtist = first("og:description")?.split(" · ")[0];
+    const musicians = tags.filter(([name, content]) => name === "music:musician_description" && content).map(([, content]) => content);
+    const artists = musicians.length ? musicians : describedArtist ? [describedArtist] : [];
+    const image = first("og:image");
+    const date = first("music:release_date")?.slice(0, 10);
+    const seconds = Number(first("music:duration"));
+
+    return {
+        title: first("og:title"),
+        artists,
+        thumbnailUrl: image && isAbsoluteUrl(image) ? image : undefined,
+        releaseDate: date && DAY.test(date) ? date : undefined,
+        seconds: Number.isFinite(seconds) && seconds > 0 ? Math.round(seconds) : undefined
     };
+}
+
+type DeezerTrack = { link?: unknown; title?: string; isrc?: string; duration?: number; release_date?: string; artist?: { name?: string } };
+
+const isDeezerTrackUrl = (link: unknown): link is string =>
+    typeof link === "string" && /^https:\/\/www\.deezer\.com\/(?:[a-z]{2}\/)?track\/\d+$/.test(link);
+
+/*
+ * Deezer's API needs no key. A search hit is only taken when the title and
+ * the first artist match exactly, and the length is within two seconds when
+ * Spotify gave one, so a cover version or remix is not picked up. The hit is
+ * then fetched whole, since search results leave out the ISRC.
+ */
+async function findOnDeezer(artistName: string, title: string, seconds: number | undefined): Promise<DeezerTrack | undefined> {
+    const query = encodeURIComponent(`artist:"${artistName}" track:"${title}"`);
+    const response = await fetch(`https://api.deezer.com/search/track?q=${query}`, LOOKUP_OPTIONS);
+    if (!response.ok) return undefined;
+    const data: { data?: (DeezerTrack & { id?: number })[] } = await response.json();
+    const same = (a: string | undefined, b: string) => a?.trim().toLowerCase() === b.trim().toLowerCase();
+    const matches = (data.data ?? []).filter(
+        (track) =>
+            same(track.title, title) &&
+            same(track.artist?.name, artistName) &&
+            (seconds === undefined || Math.abs((track.duration ?? -99) - seconds) <= 2)
+    );
+    // Without a length to tell them apart, several exact matches are ambiguous.
+    if (matches.length === 0 || (seconds === undefined && matches.length > 1) || typeof matches[0].id !== "number") return undefined;
+    const full = await fetch(`https://api.deezer.com/track/${matches[0].id}`, LOOKUP_OPTIONS);
+    // Deezer reports errors as an error object with status 200.
+    const track: DeezerTrack & { error?: unknown } = full.ok ? await full.json() : {};
+    return !track.error && isDeezerTrackUrl(track.link) ? track : undefined;
+}
+
+/*
+ * Fills a release from Spotify's public track page and Deezer's open API, with
+ * no keys: title, artist, cover, release date and length from Spotify, and
+ * the ISRC and Deezer link from the same track on Deezer. Odesli used to find
+ * the other services' links too, but closed its free public API in 2026, so
+ * those are pasted by hand. Genre is typed in as before.
+ */
+export async function fetchFromSpotify(spotifyId: string): Promise<TrackLookup> {
+    const trackId = spotifyId
+        .replace(/^https:\/\/open\.spotify\.com\/(?:intl-[a-z]+\/)?track\//, "")
+        .replace(/\?.*$/, "")
+        .replace(/\/$/, "")
+        .trim();
+    if (!/^[A-Za-z0-9]{22}$/.test(trackId)) return { ok: false, error: "That is not a Spotify track id (22 letters and digits) or track link." };
+
+    let page: SpotifyPage;
     try {
-        const response = await fetch(url, { signal: AbortSignal.timeout(15_000), cache: "no-store" });
-        if (!response.ok)
-            return { ok: false, error: `Odesli answered ${response.status}${response.status === 429 ? " (too many lookups, wait a minute)" : ""}.` };
-        data = await response.json();
+        const result = await readSpotifyPage(trackId);
+        if ("error" in result) return { ok: false, error: result.error };
+        page = result;
     } catch (error) {
-        return { ok: false, error: `Could not reach Odesli: ${(error as Error).message}` };
+        return { ok: false, error: `Could not reach Spotify: ${(error as Error).message}` };
     }
 
-    const entity = data.entityUniqueId ? data.entitiesByUniqueId?.[data.entityUniqueId] : undefined;
-    const links: ReleaseLinks = {};
-    for (const platform of RELEASE_PLATFORMS) {
-        const found = data.linksByPlatform?.[platform.key]?.url;
-        if (found && isAbsoluteUrl(found)) links[platform.key] = found;
+    const notes: string[] = [];
+    const missing = [!page.title && "title", !page.artists.length && "artist", !page.releaseDate && "release date", !page.seconds && "length"];
+    if (missing.some(Boolean)) notes.push(`Spotify's page did not give: ${missing.filter(Boolean).join(", ")}.`);
+
+    const links: ReleaseLinks = { spotify: `https://open.spotify.com/track/${trackId}` };
+    let deezer: DeezerTrack | undefined;
+    if (page.title && page.artists.length) {
+        try {
+            deezer = await findOnDeezer(page.artists[0], page.title, page.seconds);
+            if (deezer && isDeezerTrackUrl(deezer.link)) links.deezer = deezer.link;
+            else notes.push("Not found on Deezer, so no ISRC.");
+        } catch (error) {
+            notes.push(`Could not reach Deezer: ${(error as Error).message}`);
+        }
     }
-    return { ok: true, artistName: entity?.artistName, title: entity?.title, thumbnailUrl: entity?.thumbnailUrl, links };
+
+    const isrc = deezer?.isrc?.toUpperCase();
+    const seconds = page.seconds ?? deezer?.duration;
+    const deezerDate = deezer?.release_date && DAY.test(deezer.release_date) ? deezer.release_date : undefined;
+    return {
+        ok: true,
+        artistName: page.artists.join(", ") || undefined,
+        title: page.title,
+        thumbnailUrl: page.thumbnailUrl,
+        releaseDate: page.releaseDate ?? deezerDate,
+        duration: seconds ? secondsToClock(seconds) : undefined,
+        isrcCode: isrc && /^[A-Z]{2}[A-Z0-9]{3}\d{7}$/.test(isrc) ? isrc : undefined,
+        links,
+        notes
+    };
 }
