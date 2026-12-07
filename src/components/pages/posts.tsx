@@ -8,6 +8,7 @@ import ListItem from "components/template/List/ListItem";
 import Modal from "components/template/Modal";
 import Post from "components/partials/Post";
 import { convertToUrlFriendlyString } from "helpers/urlFormatter";
+import { postSlug } from "helpers/ids";
 import { getPrettyDate } from "helpers/dateFormatter";
 import { formatContentAsString } from "helpers/contentFormatter";
 import { BACKDROP_LIST_ITEM_LIMIT } from "lib/constants";
@@ -64,10 +65,10 @@ export function PostsPage({ lang }: { lang: Lang }) {
     const t = translations[lang];
     const languageSlug = getLanguageSlug(lang);
     const postItems = posts.map((post, index) => {
-        const postId = convertToUrlFriendlyString(post.title[lang]);
+        const postId = postSlug(post, lang);
         return {
             "@type": "ListItem",
-            "@id": `${WEBSITE_URL}/posts/${convertToUrlFriendlyString(post.title.no)}/`,
+            "@id": `${WEBSITE_URL}/posts/${postSlug(post, "no")}/`,
             name: post.title[lang],
             position: index + 1,
             url: `${WEBSITE_URL}/${languageSlug}posts/${postId}/`
@@ -107,7 +108,7 @@ export function PostsPage({ lang }: { lang: Lang }) {
 
 export function getPostStaticParams(lang: Lang) {
     return posts.map((post) => ({
-        postId: convertToUrlFriendlyString(post.title[lang])
+        postId: postSlug(post, lang)
     }));
 }
 
@@ -117,8 +118,8 @@ function getPost(lang: Lang, postId: string) {
     const post = posts[index];
     return {
         ...post,
-        previousPostId: index > 0 ? convertToUrlFriendlyString(posts[index - 1].title[lang]) : null,
-        nextPostId: index < posts.length - 1 ? convertToUrlFriendlyString(posts[index + 1].title[lang]) : null
+        previousPostId: index > 0 ? postSlug(posts[index - 1], lang) : null,
+        nextPostId: index < posts.length - 1 ? postSlug(posts[index + 1], lang) : null
     };
 }
 
@@ -142,8 +143,8 @@ export async function getPostDetailsMetadata(lang: Lang, { params }: PostRoutePr
         title,
         description,
         alternates: buildAlternates(lang, {
-            no: `posts/${convertToUrlFriendlyString(post.title.no)}/`,
-            en: `posts/${convertToUrlFriendlyString(post.title.en)}/`
+            no: `posts/${postSlug(post, "no")}/`,
+            en: `posts/${postSlug(post, "en")}/`
         }),
         ...socialMetadata(lang, {
             type: "article",

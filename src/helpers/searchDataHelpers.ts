@@ -2,6 +2,7 @@ import type { EquipmentItemData, EquipmentType } from "data/equipment";
 import type { FaqItem, Post, Product, Release, Video } from "types/content";
 import { thumbnailVersion } from "helpers/thumbnailUrls";
 import { convertToUrlFriendlyString } from "helpers/urlFormatter";
+import { equipmentItemSlug } from "helpers/ids";
 /*
  * The JSON the search box fetches at runtime, built from src/data at build time.
  *
@@ -65,7 +66,7 @@ const searchableRelease = ({ artistName, title, genre, releaseDate, duration, th
 const searchableEquipmentItem = (equipmentType: string, { brand, model }: EquipmentItemData) => ({
     brand,
     model,
-    thumbnailVersion: thumbnailVersion(`/data/equipment/${equipmentType}/web`, convertToUrlFriendlyString(`${brand} ${model}`))
+    thumbnailVersion: thumbnailVersion(`/data/equipment/${equipmentType}/web`, equipmentItemSlug({ brand, model }))
 });
 
 // Every FAQ hit shows the same speech bubble, so each carries the same version

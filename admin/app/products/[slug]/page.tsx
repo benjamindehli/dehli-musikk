@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Product, ProductEquipmentLink } from "types/content";
 import { convertToUrlFriendlyString } from "helpers/urlFormatter";
+import { equipmentItemSlug } from "helpers/ids";
 import { readDataFile } from "@admin/lib/dataFiles";
 import { toOsloDate } from "@admin/lib/dates";
 import { existingThumbnails } from "@admin/lib/thumbnails";
@@ -87,7 +88,7 @@ export default async function EditProductPage({
         ...effects.map((item) => ({ item, type: "Effect" })),
         ...amplifiers.map((item) => ({ item, type: "Amplifier" }))
     ]
-        .map(({ item, type }) => ({ id: convertToUrlFriendlyString(`${item.brand} ${item.model}`), label: `${item.brand} ${item.model}`, type }))
+        .map(({ item, type }) => ({ id: equipmentItemSlug(item), label: `${item.brand} ${item.model}`, type }))
         .sort((a, b) => a.label.localeCompare(b.label));
     const productTypes = [...new Set(products.flatMap((candidate) => candidate.productType))];
     const systems = [

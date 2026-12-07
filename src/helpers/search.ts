@@ -95,6 +95,7 @@ export type SearchResult = {
 
 // Helpers
 import { convertToUrlFriendlyString } from "helpers/urlFormatter";
+import { equipmentItemSlug, postSlug, productSlug, releaseSlug, videoSlug } from "helpers/ids";
 // From contentText, not contentFormatter: this module is plain string work and
 // pulling JSX in behind it makes it impossible to exercise outside a bundler.
 import { formatContentAsString } from "./contentText";
@@ -134,7 +135,7 @@ export const convertStringToExcerpt = (string: string | null | undefined): strin
 
 // Get search points
 const getSearchPointsFromRelease = (release: SearchableRelease, searchStringWords: string[], selectedLanguageKey: Lang): SearchResult => {
-    const id = convertToUrlFriendlyString(`${release.artistName} ${release.title}`);
+    const id = releaseSlug(release);
     const link = `/${getLanguageSlug(selectedLanguageKey)}portfolio/${id}/`;
     const linkTitle = `${selectedLanguageKey === "en" ? "Listen to" : "Lytt til"} ${release.title}`;
 
@@ -200,7 +201,7 @@ const getSearchPointsFromRelease = (release: SearchableRelease, searchStringWord
 };
 
 const getSearchPointsFromPost = (post: SearchablePost, searchStringWords: string[], selectedLanguageKey: Lang): SearchResult => {
-    const id = convertToUrlFriendlyString(post.title[selectedLanguageKey]);
+    const id = postSlug(post, selectedLanguageKey);
     const link = `/${getLanguageSlug(selectedLanguageKey)}posts/${id}/`;
     const linkTitle = post.title[selectedLanguageKey];
 
@@ -243,7 +244,7 @@ const getSearchPointsFromPost = (post: SearchablePost, searchStringWords: string
 };
 
 const getSearchPointsFromVideos = (video: SearchableVideo, searchStringWords: string[], selectedLanguageKey: Lang): SearchResult => {
-    const id = convertToUrlFriendlyString(video.title[selectedLanguageKey]);
+    const id = videoSlug(video, selectedLanguageKey);
     const link = `/${getLanguageSlug(selectedLanguageKey)}videos/${id}/`;
     const linkTitle = video.title[selectedLanguageKey];
 
@@ -286,7 +287,7 @@ const getSearchPointsFromVideos = (video: SearchableVideo, searchStringWords: st
 };
 
 const getSearchPointsFromProduct = (product: SearchableProduct, searchStringWords: string[], selectedLanguageKey: Lang): SearchResult => {
-    const id = convertToUrlFriendlyString(product.title);
+    const id = productSlug(product);
     const link = `/${getLanguageSlug(selectedLanguageKey)}products/${id}/`;
     const linkTitle = product.title;
 
@@ -335,7 +336,7 @@ const getSearchPointsFromEquipmentItems = (
     searchStringWords: string[],
     selectedLanguageKey: Lang
 ): SearchResult => {
-    const id = convertToUrlFriendlyString(`${item.brand} ${item.model}`);
+    const id = equipmentItemSlug(item);
     const link = `/${getLanguageSlug(selectedLanguageKey)}equipment/${equipmentTypeKey}/${id}/`;
     const linkTitle = `${item.brand} ${item.model}`;
 

@@ -17,6 +17,7 @@ type LlmsFullTxtInput = LlmsTxtInput & {
 
 // Helpers
 import { convertToUrlFriendlyString } from "helpers/urlFormatter";
+import { postSlug, productSlug, releaseSlug, videoSlug } from "helpers/ids";
 // From contentText, not contentFormatter: this module produces plain text and
 // has no business pulling JSX in behind it.
 import { formatContentAsString } from "helpers/contentText";
@@ -29,8 +30,9 @@ import { getPriceCurrency, hasPrice } from "helpers/productPricing";
 import { formatProductFormats } from "helpers/productSpecs";
 import { getLanguageSlug } from "lib/i18n";
 import { osloIsoDate } from "helpers/dateFormatter";
+import { WEBSITE_URL } from "lib/constants";
 
-const websiteUrl = "https://www.dehlimusikk.no";
+const websiteUrl = WEBSITE_URL;
 
 const latestPostCount = 15;
 const latestReleaseCount = 15;
@@ -203,26 +205,26 @@ const isoDate = (timestamp: number) => osloIsoDate(timestamp);
  * being rendered rather than from a single canonical one.
  */
 const renderProductLine = (product: Product, lang: Lang, slug: string) => {
-    const productId = convertToUrlFriendlyString(product.title);
+    const productId = productSlug(product);
     const description = product.content[lang] ? truncate(formatContentAsString(product.content[lang])) : "";
     return `- [${product.title}](${websiteUrl}/${slug}products/${productId}/): ${description}`;
 };
 
 const renderPostLine = (post: Post, lang: Lang, slug: string) => {
-    const postId = convertToUrlFriendlyString(post.title[lang]);
+    const postId = postSlug(post, lang);
     const description = post.content[lang] ? truncate(formatContentAsString(post.content[lang]), 120) : "";
     return `- [${post.title[lang]}](${websiteUrl}/${slug}posts/${postId}/) (${isoDate(post.timestamp)}): ${description}`;
 };
 
 const renderReleaseLine = (release: Release, lang: Lang, slug: string) => {
-    const releaseId = convertToUrlFriendlyString(`${release.artistName} ${release.title}`);
+    const releaseId = releaseSlug(release);
     const genre = release.genre ? `${release.genre}, ` : "";
     const by = lang === "en" ? "by" : "av";
     return `- [${release.title} ${by} ${release.artistName}](${websiteUrl}/${slug}portfolio/${releaseId}/) (${genre}${isoDate(release.releaseDate)})`;
 };
 
 const renderVideoLine = (video: Video, lang: Lang, slug: string) => {
-    const videoId = convertToUrlFriendlyString(video.title[lang]);
+    const videoId = videoSlug(video, lang);
     const description = video.content[lang] ? truncate(formatContentAsString(video.content[lang]), 120) : "";
     // The /video/ URL is the canonical one: the bare video page canonicalises to it
     return `- [${video.title[lang]}](${websiteUrl}/${slug}videos/${videoId}/video/) (${isoDate(video.timestamp)}): ${description}`;
@@ -305,7 +307,7 @@ const renderFullEntry = (heading: string, url: string, meta: string, body: strin
 
 const renderFullProduct = (product: Product, lang: Lang, slug: string) => {
     const t = copy[lang];
-    const productId = convertToUrlFriendlyString(product.title);
+    const productId = productSlug(product);
     /*
      * "from", because the price on a store product is a pay what you want
      * minimum. Zero reads as free rather than as "0.00 USD", which was both ugly
@@ -338,7 +340,7 @@ const renderFullProduct = (product: Product, lang: Lang, slug: string) => {
 };
 
 const renderFullPost = (post: Post, lang: Lang, slug: string) => {
-    const postId = convertToUrlFriendlyString(post.title[lang]);
+    const postId = postSlug(post, lang);
     return renderFullEntry(
         post.title[lang],
         `${websiteUrl}/${slug}posts/${postId}/`,
@@ -349,7 +351,7 @@ const renderFullPost = (post: Post, lang: Lang, slug: string) => {
 
 const renderFullVideo = (video: Video, lang: Lang, slug: string) => {
     const t = copy[lang];
-    const videoId = convertToUrlFriendlyString(video.title[lang]);
+    const videoId = videoSlug(video, lang);
     const meta = [`${t.published}: ${isoDate(video.timestamp)}`, `${t.watch}: https://www.youtube.com/watch?v=${video.youTubeId}`].join("\n");
     return renderFullEntry(
         video.title[lang],
@@ -362,7 +364,7 @@ const renderFullVideo = (video: Video, lang: Lang, slug: string) => {
 // Releases hold no prose, so they contribute their metadata instead
 const renderFullRelease = (release: Release, lang: Lang, slug: string) => {
     const t = copy[lang];
-    const releaseId = convertToUrlFriendlyString(`${release.artistName} ${release.title}`);
+    const releaseId = releaseSlug(release);
     const meta = [
         `${t.artist}: ${release.artistName}`,
         release.genre ? `${t.genre}: ${release.genre}` : null,

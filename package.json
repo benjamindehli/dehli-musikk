@@ -33,7 +33,7 @@
         "lint": "eslint .",
         "lint:fix": "eslint . --fix",
         "typecheck": "next typegen && tsc --noEmit",
-        "verify:thumbnails": "node scripts/verify-110-thumbnails.mjs",
+        "verify:thumbnails": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/verify-110-thumbnails.mjs",
         "verify:albums": "node scripts/verify-release-albums.mjs",
         "verify:markup": "node scripts/verify-markup-assets.mjs",
         "verify:markdown": "node scripts/verify-markdown.mjs",

@@ -7,6 +7,7 @@ import JsonLd from "components/JsonLd";
 
 // Stylesheets
 import style from "components/partials/Breadcrumbs.module.scss";
+import { WEBSITE_URL } from "lib/constants";
 
 /*
  * One rung of the trail, in the order it is rendered. `path` is site-relative
@@ -32,7 +33,7 @@ type ListItem = {
 
 const Breadcrumbs = ({ breadcrumbs = [], languageSlug }: BreadcrumbsProps) => {
     const renderBreadcrumbJsonLd = (breadcrumbs: Breadcrumb[]) => {
-        const originUrl = "https://www.dehlimusikk.no";
+        const originUrl = WEBSITE_URL;
         const itemListElement: ListItem[] = [
             {
                 "@type": "ListItem",

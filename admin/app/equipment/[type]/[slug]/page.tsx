@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { convertToUrlFriendlyString } from "helpers/urlFormatter";
+import { equipmentItemSlug } from "helpers/ids";
 import { readDataFile } from "@admin/lib/dataFiles";
 import { existingThumbnails } from "@admin/lib/thumbnails";
 import { defaultImageMarks } from "@admin/lib/imageSpecs";
@@ -22,11 +22,7 @@ export default async function EditEquipmentPage({
     const { created } = await searchParams;
     if (!isEquipmentType(type)) notFound();
     const isNew = slug === "new";
-    const item = isNew
-        ? undefined
-        : (await readDataFile<EquipmentItem[]>(type)).find(
-              (candidate) => convertToUrlFriendlyString(`${candidate.brand} ${candidate.model}`) === slug
-          );
+    const item = isNew ? undefined : (await readDataFile<EquipmentItem[]>(type)).find((candidate) => equipmentItemSlug(candidate) === slug);
     if (!isNew && !item) notFound();
     const usage = item ? await equipmentUsage(type, slug) : null;
     const imageSet = item ? await existingThumbnails(type, slug) : { sizes: [], version: "" };

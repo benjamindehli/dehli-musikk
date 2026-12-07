@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { config } from "@fortawesome/fontawesome-svg-core";
 import "@fortawesome/fontawesome-svg-core/styles.css";
 import "style/styles.scss";
+import { WEBSITE_URL } from "lib/constants";
 
 config.autoAddCss = false;
 
@@ -18,7 +19,7 @@ config.autoAddCss = false;
  * a page kept out of the index has no preview to size.
  */
 export const metadata: Metadata = {
-    metadataBase: new URL("https://www.dehlimusikk.no"),
+    metadataBase: new URL(WEBSITE_URL),
     /*
      * Lets search engines show a large image preview, a full-length text snippet
      * and a video preview of any length. Without max-image-preview:large Google

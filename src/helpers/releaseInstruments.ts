@@ -11,17 +11,17 @@ export type ReleaseProduct = Partial<Product> & { equipmentItemId: string };
 import releasesInstruments from "data/releasesInstruments";
 import { instruments } from "data/equipment";
 import products from "data/products";
-import { convertToUrlFriendlyString } from "helpers/urlFormatter";
+import { equipmentItemSlug, productSlug } from "helpers/ids";
 
 const getInstrument = (equipmentId: string): EquipmentItemData | undefined => {
     return instruments.items.find((instrument) => {
-        return convertToUrlFriendlyString(`${instrument.brand} ${instrument.model}`) === equipmentId;
+        return equipmentItemSlug(instrument) === equipmentId;
     });
 };
 
 const getProduct = (equipmentId: string): Product | undefined => {
     return (products as Product[]).find((product) => {
-        return convertToUrlFriendlyString(product.title) === equipmentId;
+        return productSlug(product) === equipmentId;
     });
 };
 

@@ -1,4 +1,5 @@
 import type { Lang } from "lib/pageMetadata";
+import { WEBSITE_URL } from "lib/constants";
 
 type Translations = {
     search: string;
@@ -31,8 +32,6 @@ type SearchHit = {
  * evaluated on every page load, and neither the search index nor its helpers
  * should be pulled into that.
  */
-
-const WEBSITE_URL = "https://www.dehlimusikk.no";
 
 const translations: Record<Lang, Translations> = {
     no: {

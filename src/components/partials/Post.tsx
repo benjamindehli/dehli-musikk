@@ -10,7 +10,7 @@ import Link from "next/link";
 // Helpers
 import { thumbnailImage } from "helpers/thumbnailUrls";
 import { getPrettyDate } from "helpers/dateFormatter";
-import { convertToUrlFriendlyString } from "helpers/urlFormatter";
+import { postSlug } from "helpers/ids";
 import { formatContentAsString, formatContentWithReactLinks } from "helpers/contentFormatter";
 
 // Components
@@ -20,6 +20,7 @@ import ListItemContent from "components/template/List/ListItem/ListItemContent";
 import ListItemContentBody from "components/template/List/ListItem/ListItemContent/ListItemContentBody";
 import ListItemContentHeader from "components/template/List/ListItem/ListItemContent/ListItemContentHeader";
 import ListItemThumbnail from "components/template/List/ListItem/ListItemThumbnail";
+import { AUTHOR_URL, WEBSITE_URL } from "lib/constants";
 
 const Post = ({
     post,
@@ -48,13 +49,13 @@ const Post = ({
             // BlogPosting, not NewsArticle: these are updates about Dehli Musikk's own
             // work, not journalism by a news organisation.
             "@type": "BlogPosting",
-            "@id": `https://www.dehlimusikk.no/posts/${convertToUrlFriendlyString(post.title.no)}/`,
-            url: `https://www.dehlimusikk.no/${languageSlug}posts/${postId}/`,
+            "@id": `${WEBSITE_URL}/posts/${postSlug(post, "no")}/`,
+            url: `${WEBSITE_URL}/${languageSlug}posts/${postId}/`,
             author: {
-                "@id": "https://musicbrainz.org/artist/56639e59-2bb5-40bd-9d5a-97d964298b6f"
+                "@id": AUTHOR_URL
             },
             publisher: {
-                "@id": "https://www.dehlimusikk.no/"
+                "@id": `${WEBSITE_URL}/`
             },
             headline: post.title[lang],
             inLanguage: lang,
@@ -65,8 +66,8 @@ const Post = ({
             name: post.title[lang],
             image: {
                 "@type": "ImageObject",
-                url: `https://www.dehlimusikk.no${postThumbnailSrc}`,
-                contentUrl: `https://www.dehlimusikk.no${postThumbnailSrc}`,
+                url: `${WEBSITE_URL}${postThumbnailSrc}`,
+                contentUrl: `${WEBSITE_URL}${postThumbnailSrc}`,
                 license: "https://creativecommons.org/licenses/by/4.0/legalcode",
                 caption: post.title[lang],
                 description: post.thumbnailDescription,
@@ -74,18 +75,18 @@ const Post = ({
                 copyrightNotice: "Benjamin Dehli",
                 creditText: "Dehli Musikk",
                 creator: {
-                    "@id": "https://musicbrainz.org/artist/56639e59-2bb5-40bd-9d5a-97d964298b6f"
+                    "@id": AUTHOR_URL
                 }
             },
-            thumbnailUrl: `https://www.dehlimusikk.no${postThumbnailSrc}`,
+            thumbnailUrl: `${WEBSITE_URL}${postThumbnailSrc}`,
             mainEntityOfPage: {
                 "@type": "WebPage",
-                "@id": `https://www.dehlimusikk.no/${languageSlug}posts/${postId}/`
+                "@id": `${WEBSITE_URL}/${languageSlug}posts/${postId}/`
             }
         };
         if (post.copyright) {
             snippet.image.license = "https://creativecommons.org/licenses/by/4.0/legalcode";
-            snippet.image.acquireLicensePage = "https://www.dehlimusikk.no/#contact";
+            snippet.image.acquireLicensePage = `${WEBSITE_URL}/#contact`;
         }
         return <JsonLd data={snippet} />;
     };
@@ -132,7 +133,7 @@ const Post = ({
 
     const image = thumbnailImage("/data/posts/web", post.thumbnailFilename, [55, 110, 350, 540]);
     const postDate = new Date(post.timestamp);
-    const postId = convertToUrlFriendlyString(post.title[lang]);
+    const postId = postSlug(post, lang);
     const postPath = `/${languageSlug}posts/${postId}/`;
 
     const link = {

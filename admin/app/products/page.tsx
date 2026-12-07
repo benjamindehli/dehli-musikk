@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Product } from "types/content";
-import { convertToUrlFriendlyString } from "helpers/urlFormatter";
+import { productSlug } from "helpers/ids";
 import { readDataFile } from "@admin/lib/dataFiles";
 import { toOsloDate } from "@admin/lib/dates";
 
@@ -31,7 +31,7 @@ export default async function ProductsPage() {
                         <tr key={product.title}>
                             <td>{toOsloDate(product.timestamp)}</td>
                             <td>
-                                <Link href={`/products/${convertToUrlFriendlyString(product.title)}/`}>{product.title}</Link>
+                                <Link href={`/products/${productSlug(product)}/`}>{product.title}</Link>
                                 <br />
                                 <span className="admin-muted">{product.productType.join(", ")}</span>
                             </td>

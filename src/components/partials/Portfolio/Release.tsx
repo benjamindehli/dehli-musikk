@@ -32,12 +32,13 @@ import ListItemThumbnail from "components/template/List/ListItem/ListItemThumbna
 
 // Helpers
 import { thumbnailImage } from "helpers/thumbnailUrls";
-import { convertToUrlFriendlyString } from "helpers/urlFormatter";
+import { releaseSlug } from "helpers/ids";
 import { getReleaseInstruments, getReleaseProducts } from "helpers/releaseInstruments";
 import { getRichSnippetDateString, osloDate } from "helpers/dateFormatter";
 import { getAlbumJsonLdForRelease } from "helpers/releaseAlbums";
 import { getJsonLdForArtist, getJsonLdIdForArtist, getJsonLdIdForRelease } from "helpers/releaseHelpers";
 import { millisecondsToReadableTime } from "helpers/timeFormatter";
+import { WEBSITE_URL } from "lib/constants";
 
 const Release = ({
     release,
@@ -141,7 +142,7 @@ const Release = ({
         const byArtist = getJsonLdForArtist(release.artistName);
         // releaseAlbums keys releases by slug, which is the same value the URL uses.
         // Prefer the stored field over recomputing so the two cannot disagree.
-        const releaseSnippetId = release.slug?.length ? release.slug : convertToUrlFriendlyString(`${release.artistName} ${release.title}`);
+        const releaseSnippetId = release.slug?.length ? release.slug : releaseSlug(release);
         // The album derives its own artist from the tracks it contains, rather than
         // taking this release's, which on a guest feature would credit the guest
         const album = getAlbumJsonLdForRelease(releaseSnippetId);
@@ -176,8 +177,8 @@ const Release = ({
             snippet.inAlbum = album;
         }
         if (!release.unreleased && releaseThumbnailSrc) {
-            snippet.thumbnailUrl = `https://www.dehlimusikk.no${releaseThumbnailSrc}`;
-            snippet.image = `https://www.dehlimusikk.no${releaseThumbnailSrc}`;
+            snippet.thumbnailUrl = `${WEBSITE_URL}${releaseThumbnailSrc}`;
+            snippet.image = `${WEBSITE_URL}${releaseThumbnailSrc}`;
         }
         if (releaseDate) {
             snippet.datePublished = getRichSnippetDateString(releaseDate);
@@ -222,7 +223,7 @@ const Release = ({
                     </ListItem>
                 );
             });
-            const releaseId = convertToUrlFriendlyString(`${release.artistName} ${release.title}`);
+            const releaseId = releaseSlug(release);
             const elementId = `release-instruments-${releaseId}`;
             return (
                 <ExpansionPanel
@@ -246,7 +247,7 @@ const Release = ({
                     </ListItem>
                 );
             });
-            const releaseId = convertToUrlFriendlyString(`${release.artistName} ${release.title}`);
+            const releaseId = releaseSlug(release);
             const elementId = `release-products-${releaseId}`;
             return (
                 <ExpansionPanel elementId={elementId} panelTitle={lang === "en" ? "Products used on the song" : "Produkter som er brukt på låta"}>
@@ -259,7 +260,7 @@ const Release = ({
     };
 
     const renderLinkList = (release: ReleaseData, lang: Lang) => {
-        const releaseId = convertToUrlFriendlyString(`${release.artistName} ${release.title}`);
+        const releaseId = releaseSlug(release);
         const elementId = `release-links-${releaseId}`;
         return (
             <ExpansionPanel elementId={elementId} panelTitle={lang === "en" ? `Listen to ${release.title}` : `Lytt til ${release.title}`}>
@@ -268,7 +269,7 @@ const Release = ({
         );
     };
 
-    const releaseId = convertToUrlFriendlyString(`${release.artistName} ${release.title}`);
+    const releaseId = releaseSlug(release);
     const releaseInstruments = getReleaseInstruments(releaseId);
     const releaseProducts = getReleaseProducts(releaseId);
 

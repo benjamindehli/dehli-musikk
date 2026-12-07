@@ -5,6 +5,7 @@ import { formatContentAsString } from "./contentFormatter";
 import { getPlusOneYear } from "./dateFormatter";
 import { getMinimumPrice, getPriceCurrency } from "./productPricing";
 import { convertToUrlFriendlyString } from "./urlFormatter";
+import { productSlug } from "helpers/ids";
 import { formatProductFormats } from "./productSpecs";
 import { thumbnailUrl } from "./thumbnailUrls";
 import { getYouTubeId } from "./youTube";
@@ -12,13 +13,14 @@ import { getYouTubeId } from "./youTube";
 // Data
 import countryCodes from "data/countryCodes";
 import videos from "data/videos";
+import { WEBSITE_URL } from "lib/constants";
 
 // The LocalBusiness node in components/SiteJsonLd, which every page carries
-const SITE_JSON_LD_ID = "https://www.dehlimusikk.no/";
+const SITE_JSON_LD_ID = `${WEBSITE_URL}/`;
 
 // Distinct from the business above, which is an organisation and not a brand,
 // following the same fragment convention as #website, #service and #product
-const BRAND_JSON_LD_ID = "https://www.dehlimusikk.no/#brand";
+const BRAND_JSON_LD_ID = `${WEBSITE_URL}/#brand`;
 
 function generateHasMerchantReturnPolicySnippet() {
     return {
@@ -109,23 +111,23 @@ function generateProductVideoSnippet(product: Product, languageSlug: string, lan
 
     return {
         "@type": "VideoObject",
-        "@id": `https://www.dehlimusikk.no/videos/${convertToUrlFriendlyString(demo.title.no)}/video/`,
+        "@id": `${WEBSITE_URL}/videos/${convertToUrlFriendlyString(demo.title.no)}/video/`,
         name: demo.title[lang],
-        url: `https://www.dehlimusikk.no/${languageSlug}videos/${convertToUrlFriendlyString(demo.title[lang])}/video/`,
+        url: `${WEBSITE_URL}/${languageSlug}videos/${convertToUrlFriendlyString(demo.title[lang])}/video/`,
         embedUrl,
         duration: demo.duration,
-        thumbnailUrl: `https://www.dehlimusikk.no${thumbnailUrl("/data/videos/web", demo.thumbnailFilename, 540, "jpg")}`,
+        thumbnailUrl: `${WEBSITE_URL}${thumbnailUrl("/data/videos/web", demo.thumbnailFilename, 540, "jpg")}`,
         uploadDate: new Date(demo.timestamp).toISOString()
     };
 }
 
 export function generateProductSnippet(product: Product, languageSlug: string, selectedLanguageKey: Lang) {
-    const productId = convertToUrlFriendlyString(product.title);
+    const productId = productSlug(product);
 
     const productDate = new Date(product.timestamp).toISOString();
     const plusOneYear = getPlusOneYear();
 
-    const productThumbnailSrc = `https://www.dehlimusikk.no${thumbnailUrl("/data/products/web", productId, 540, "jpg")}`;
+    const productThumbnailSrc = `${WEBSITE_URL}${thumbnailUrl("/data/products/web", productId, 540, "jpg")}`;
 
     /*
      * mainImage and additionalImages are bare filenames, and the files sit in
@@ -138,7 +140,7 @@ export function generateProductSnippet(product: Product, languageSlug: string, s
     const image = [product?.mainImage]
         .concat(product?.additionalImages || [])
         .filter(Boolean)
-        .map((image) => `https://www.dehlimusikk.no/product-images/${image}`);
+        .map((image) => `${WEBSITE_URL}/product-images/${image}`);
 
     const video = generateProductVideoSnippet(product, languageSlug, selectedLanguageKey, productThumbnailSrc);
 
@@ -178,8 +180,8 @@ export function generateProductSnippet(product: Product, languageSlug: string, s
          * URL, the same way the WebSite node uses #website to stay clear of the
          * LocalBusiness.
          */
-        "@id": `https://www.dehlimusikk.no/products/${productId}/#product`,
-        url: `https://www.dehlimusikk.no/${languageSlug}products/${productId}/`,
+        "@id": `${WEBSITE_URL}/products/${productId}/#product`,
+        url: `${WEBSITE_URL}/${languageSlug}products/${productId}/`,
         description: formatContentAsString(product.content[selectedLanguageKey]),
         /*
          * References the LocalBusiness node that SiteJsonLd puts on every page,
@@ -252,7 +254,7 @@ export function generateProductSnippet(product: Product, languageSlug: string, s
          */
         mainEntityOfPage: {
             "@type": "WebPage",
-            "@id": `https://www.dehlimusikk.no/${languageSlug}products/${productId}/`,
+            "@id": `${WEBSITE_URL}/${languageSlug}products/${productId}/`,
             dateModified: new Date(product.lastmod ?? product.timestamp).toISOString()
         },
         sameAs: product.sameAs?.length ? product.sameAs : undefined,

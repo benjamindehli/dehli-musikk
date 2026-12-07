@@ -40,6 +40,7 @@ type SitemapInput = {
 // Helpers
 import productGallery, { galleryImageDescription, galleryVariant } from "data/productGallery";
 import { convertToUrlFriendlyString } from "helpers/urlFormatter";
+import { equipmentItemSlug, postSlug, productSlug, releaseSlug, videoSlug } from "helpers/ids";
 import { convertToXmlFriendlyString } from "helpers/xmlStringFormatter";
 import { youTubeTimeToSeconds } from "helpers/timeFormatter";
 import { formatContentAsString } from "helpers/contentFormatter";
@@ -206,8 +207,8 @@ function renderFaqList() {
 function renderPostsDetails(posts: Post[]) {
     return posts?.length
         ? posts.flatMap((post) => {
-              const urlNorwegianPage = `${languageSlug.no}posts/${convertToUrlFriendlyString(post.title.no)}/`;
-              const urlEnglishPage = `${languageSlug.en}posts/${convertToUrlFriendlyString(post.title.en)}/`;
+              const urlNorwegianPage = `${languageSlug.no}posts/${postSlug(post, "no")}/`;
+              const urlEnglishPage = `${languageSlug.en}posts/${postSlug(post, "en")}/`;
               const timestamp = post?.lastmod ? post.lastmod : post?.timestamp;
               return renderMultilingualUrlObjects(urlNorwegianPage, urlEnglishPage, timestamp);
           })
@@ -219,8 +220,8 @@ function renderPostsDetails(posts: Post[]) {
 function renderVideosDetailsVideo(videos: Video[]) {
     return videos?.length
         ? videos.flatMap((video) => {
-              const urlNorwegianPage = `${languageSlug.no}videos/${convertToUrlFriendlyString(video.title.no)}/video/`;
-              const urlEnglishPage = `${languageSlug.en}videos/${convertToUrlFriendlyString(video.title.en)}/video/`;
+              const urlNorwegianPage = `${languageSlug.no}videos/${videoSlug(video, "no")}/video/`;
+              const urlEnglishPage = `${languageSlug.en}videos/${videoSlug(video, "en")}/video/`;
               const timestamp = video?.lastmod ? video.lastmod : video?.timestamp;
               return renderMultilingualUrlObjects(urlNorwegianPage, urlEnglishPage, timestamp);
           })
@@ -230,8 +231,8 @@ function renderVideosDetailsVideo(videos: Video[]) {
 function renderProductsDetails(products: Product[]) {
     return products?.length
         ? products.flatMap((product) => {
-              const urlNorwegianPage = `${languageSlug.no}products/${convertToUrlFriendlyString(product.title)}/`;
-              const urlEnglishPage = `${languageSlug.en}products/${convertToUrlFriendlyString(product.title)}/`;
+              const urlNorwegianPage = `${languageSlug.no}products/${productSlug(product)}/`;
+              const urlEnglishPage = `${languageSlug.en}products/${productSlug(product)}/`;
               const timestamp = product?.lastmod ? product.lastmod : product?.timestamp;
               return renderMultilingualUrlObjects(urlNorwegianPage, urlEnglishPage, timestamp);
           })
@@ -320,9 +321,9 @@ function getImagesFromProduct(product: Product) {
     const images: SitemapImage[] = [];
     const formats = ["avif", "webp", "jpg"];
     const sizes = [55, 350, 540];
-    const version = thumbnailVersion("/data/products/web", convertToUrlFriendlyString(product.title));
+    const version = thumbnailVersion("/data/products/web", productSlug(product));
     formats.forEach((format) => {
-        const imagePath = `data/products/web/${format}/${convertToUrlFriendlyString(product.title)}`;
+        const imagePath = `data/products/web/${format}/${productSlug(product)}`;
         sizes.forEach((size) => {
             const imageLoc = withThumbnailVersion(`${imagePath}_${size}.${format}`, version);
             const image: SitemapImage = {
@@ -423,7 +424,7 @@ function getImagesFromEquipmentItem(equipmentItem: EquipmentItemData, equipmentT
     const formats = ["avif", "webp", "jpg"];
     const sizes = [55, 350, 540, 945];
 
-    const imageFileName = convertToUrlFriendlyString(`${equipmentItem.brand} ${equipmentItem.model}`);
+    const imageFileName = equipmentItemSlug(equipmentItem);
     const version = thumbnailVersion(`/data/equipment/${equipmentType}/web`, imageFileName);
     formats.forEach((format) => {
         const imagePath = `data/equipment/${equipmentType}/web/${format}/${imageFileName}`;
@@ -502,7 +503,7 @@ function renderReleasesDetailsImages(releases: Release[]) {
     return releases?.length
         ? releases
               .map((release) => {
-                  const releaseId = convertToUrlFriendlyString(`${release.artistName} ${release.title}`);
+                  const releaseId = releaseSlug(release);
                   const norwegianImages = getImagesFromRelease(release, "no");
                   const englishImages = getImagesFromRelease(release, "en");
                   if (!norwegianImages.length) return "";
@@ -558,8 +559,8 @@ function renderPostsDetailsImages(posts: Post[]) {
               .map((post) => {
                   const norwegianImages = getImagesFromPost(post, "no");
                   const englishImages = getImagesFromPost(post, "en");
-                  const urlNorwegianPage = `${languageSlug.no}posts/${convertToUrlFriendlyString(post.title.no)}/`;
-                  const urlEnglishPage = `${languageSlug.en}posts/${convertToUrlFriendlyString(post.title.en)}/`;
+                  const urlNorwegianPage = `${languageSlug.no}posts/${postSlug(post, "no")}/`;
+                  const urlEnglishPage = `${languageSlug.en}posts/${postSlug(post, "en")}/`;
                   return [
                       renderImagePageUrlElement(urlNorwegianPage, norwegianImages),
                       renderImagePageUrlElement(urlEnglishPage, englishImages)
@@ -575,8 +576,8 @@ function renderProductsDetailsImages(products: Product[]) {
               .map((product) => {
                   const norwegianImages = [...getImagesFromProduct(product), ...getGalleryImagesFromProduct(product, "no")];
                   const englishImages = [...getImagesFromProduct(product), ...getGalleryImagesFromProduct(product, "en")];
-                  const urlNorwegianPage = `${languageSlug.no}products/${convertToUrlFriendlyString(product.title)}/`;
-                  const urlEnglishPage = `${languageSlug.en}products/${convertToUrlFriendlyString(product.title)}/`;
+                  const urlNorwegianPage = `${languageSlug.no}products/${productSlug(product)}/`;
+                  const urlEnglishPage = `${languageSlug.en}products/${productSlug(product)}/`;
                   return [
                       renderImagePageUrlElement(urlNorwegianPage, norwegianImages),
                       renderImagePageUrlElement(urlEnglishPage, englishImages)
@@ -595,7 +596,7 @@ function renderEquipmentDetailsImages(equipmentTypes: EquipmentTypes) {
         Object.keys(equipmentTypes).forEach((equipmentTypeKey) => {
             const equipmentItems = equipmentTypes[equipmentTypeKey].items;
             equipmentItems.forEach((item) => {
-                const itemId = convertToUrlFriendlyString(`${item.brand} ${item.model}`);
+                const itemId = equipmentItemSlug(item);
                 const urlNorwegianItemPage = `${urlNorwegianPage}${equipmentTypeKey}/${itemId}/`;
                 const urlEnglishItemPage = `${urlEnglishPage}${equipmentTypeKey}/${itemId}/`;
                 const images = getImagesFromEquipmentItem(item, equipmentTypeKey);
@@ -622,8 +623,8 @@ function renderNewsPostsDetails(posts: Post[]) {
               .sort((postA, postB) => postB.timestamp - postA.timestamp)
               .slice(0, NEWS_SITEMAP_POST_LIMIT)
               .map((post) => {
-                  const urlNorwegianPage = `${languageSlug.no}posts/${convertToUrlFriendlyString(post.title.no)}/`;
-                  const urlEnglishPage = `${languageSlug.en}posts/${convertToUrlFriendlyString(post.title.en)}/`;
+                  const urlNorwegianPage = `${languageSlug.no}posts/${postSlug(post, "no")}/`;
+                  const urlEnglishPage = `${languageSlug.en}posts/${postSlug(post, "en")}/`;
                   return [renderNewsUrlElement(urlNorwegianPage, post, "no"), renderNewsUrlElement(urlEnglishPage, post, "en")].join("");
               })
               .join("")
@@ -634,8 +635,8 @@ function renderVideoSitemapDetails(videos: Video[]) {
     return videos?.length
         ? videos
               .map((video) => {
-                  const urlNorwegianPage = `${languageSlug.no}videos/${convertToUrlFriendlyString(video.title.no)}/video/`;
-                  const urlEnglishPage = `${languageSlug.en}videos/${convertToUrlFriendlyString(video.title.en)}/video/`;
+                  const urlNorwegianPage = `${languageSlug.no}videos/${videoSlug(video, "no")}/video/`;
+                  const urlEnglishPage = `${languageSlug.en}videos/${videoSlug(video, "en")}/video/`;
                   return [renderVideoUrlElement(urlNorwegianPage, video, "no"), renderVideoUrlElement(urlEnglishPage, video, "en")].join("");
               })
               .join("")

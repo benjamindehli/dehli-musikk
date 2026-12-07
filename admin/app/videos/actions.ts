@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { Localized, Video, VideoClip } from "types/content";
 import { convertToUrlFriendlyString } from "helpers/urlFormatter";
+import { videoSlug } from "helpers/ids";
 import { readDataFile, writeDataFile } from "@admin/lib/dataFiles";
 import { fromOsloDate, toOsloDate } from "@admin/lib/dates";
 import { clockToSeconds, isoToSeconds, secondsToIso } from "@admin/lib/durations";
@@ -81,7 +82,7 @@ export async function saveVideo(originalFilename: string | null, _previous: Form
 
     for (const lang of ["no", "en"] as const) {
         const slug = convertToUrlFriendlyString(title[lang]);
-        const sameUrl = videos.find((video, i) => i !== index && convertToUrlFriendlyString(video.title[lang]) === slug);
+        const sameUrl = videos.find((video, i) => i !== index && videoSlug(video, lang) === slug);
         if (slug && sameUrl)
             problems.add(`Another video already has the ${lang === "no" ? "Norwegian" : "English"} URL videos/${slug}/ ("${sameUrl.title[lang]}").`);
     }

@@ -5,8 +5,9 @@ import { getArtistNamesForCollaboration, getJsonLdForArtist } from "helpers/rele
 // Data
 import releaseAlbums from "data/releaseAlbums";
 import releases from "data/portfolio";
+import { WEBSITE_URL } from "lib/constants";
 
-const websiteUrl = "https://www.dehlimusikk.no";
+const websiteUrl = WEBSITE_URL;
 
 /*
  * Albums live in their own file keyed by release, the same way

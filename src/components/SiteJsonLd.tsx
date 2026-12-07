@@ -1,6 +1,7 @@
 import JsonLd from "components/JsonLd";
 import { getLanguageSlug } from "lib/i18n";
 import type { Lang } from "lib/pageMetadata";
+import { AUTHOR_URL, WEBSITE_URL } from "lib/constants";
 
 const localBusinessDescriptions: Record<Lang, string> = {
     no: "Dehli Musikk er et enkeltpersonforetak i Bø i Telemark, drevet av Benjamin Dehli siden 2019, som tilbyr spilling av tangentinstrumenter på låter for artister og band.",
@@ -38,11 +39,11 @@ const getServiceOffer = (lang: Lang) => ({
         "@type": "Service",
         // Language independent, like the other @ids, with the localised address
         // in the channel's serviceUrl below
-        "@id": "https://www.dehlimusikk.no/#service",
+        "@id": `${WEBSITE_URL}/#service`,
         name: serviceNames[lang],
         description: serviceDescriptions[lang],
         serviceType: serviceTypes[lang],
-        provider: { "@id": "https://www.dehlimusikk.no/" },
+        provider: { "@id": `${WEBSITE_URL}/` },
         // Matches areaServed on the LocalBusiness rather than claiming wider
         // reach than the business itself states
         areaServed: {
@@ -53,7 +54,7 @@ const getServiceOffer = (lang: Lang) => ({
             "@type": "ServiceChannel",
             // The contact section on the home page, which is also where
             // acquireLicensePage points
-            serviceUrl: `https://www.dehlimusikk.no/${getLanguageSlug(lang)}#contact`,
+            serviceUrl: `${WEBSITE_URL}/${getLanguageSlug(lang)}#contact`,
             availableLanguage: [
                 { "@type": "Language", name: "Norwegian", alternateName: "no" },
                 { "@type": "Language", name: "English", alternateName: "en" }
@@ -70,7 +71,7 @@ const personDescriptions: Record<Lang, string> = {
 const localBusinessJsonLd = {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
-    "@id": "https://www.dehlimusikk.no/",
+    "@id": `${WEBSITE_URL}/`,
     /*
      * The products carry this same node as their brand. Naming it here ties the
      * two together, so a consumer reading the page sees one business that has a
@@ -82,7 +83,7 @@ const localBusinessJsonLd = {
      */
     brand: {
         "@type": "Brand",
-        "@id": "https://www.dehlimusikk.no/#brand",
+        "@id": `${WEBSITE_URL}/#brand`,
         name: "Dehli Musikk"
     },
     address: {
@@ -116,7 +117,7 @@ const localBusinessJsonLd = {
         "https://flickr.com/photos/projectdehli/",
         "https://benjamindehli.tumblr.com/",
         "https://github.com/benjamindehli",
-        "https://musicbrainz.org/artist/56639e59-2bb5-40bd-9d5a-97d964298b6f",
+        AUTHOR_URL,
         "https://soundcloud.com/benjamin-dehli",
         "https://soundcloud.com/rmw8t7jzah",
         "https://ko-fi.com/benjamindehli",
@@ -161,35 +162,35 @@ const localBusinessJsonLd = {
     },
     logo: {
         "@type": "ImageObject",
-        url: "https://www.dehlimusikk.no/DehliMusikkLogo.png",
-        contentUrl: "https://www.dehlimusikk.no/DehliMusikkLogo.png",
+        url: `${WEBSITE_URL}/DehliMusikkLogo.png`,
+        contentUrl: `${WEBSITE_URL}/DehliMusikkLogo.png`,
         license: "https://creativecommons.org/licenses/by/4.0/legalcode",
-        acquireLicensePage: "https://www.dehlimusikk.no/#contact",
+        acquireLicensePage: `${WEBSITE_URL}/#contact`,
         copyrightNotice: "Benjamin Dehli",
         creditText: "Dehli Musikk",
-        creator: { "@id": "https://musicbrainz.org/artist/56639e59-2bb5-40bd-9d5a-97d964298b6f" }
+        creator: { "@id": AUTHOR_URL }
     },
     image: {
         "@type": "ImageObject",
-        url: "https://www.dehlimusikk.no/DehliMusikkLogo.png",
-        contentUrl: "https://www.dehlimusikk.no/DehliMusikkLogo.png",
+        url: `${WEBSITE_URL}/DehliMusikkLogo.png`,
+        contentUrl: `${WEBSITE_URL}/DehliMusikkLogo.png`,
         license: "https://creativecommons.org/licenses/by/4.0/legalcode",
-        acquireLicensePage: "https://www.dehlimusikk.no/#contact",
+        acquireLicensePage: `${WEBSITE_URL}/#contact`,
         copyrightNotice: "Benjamin Dehli",
         creditText: "Dehli Musikk",
-        creator: { "@id": "https://musicbrainz.org/artist/56639e59-2bb5-40bd-9d5a-97d964298b6f" }
+        creator: { "@id": AUTHOR_URL }
     },
     email: "superelg@gmail.com",
-    founder: { "@id": "https://musicbrainz.org/artist/56639e59-2bb5-40bd-9d5a-97d964298b6f" },
+    founder: { "@id": AUTHOR_URL },
     name: "Dehli Musikk",
     telephone: "+47 92 29 27 19",
-    url: "https://www.dehlimusikk.no/"
+    url: `${WEBSITE_URL}/`
 };
 
 const personJsonLd = {
     "@context": "https://schema.org",
     "@type": ["Person", "MusicGroup"],
-    "@id": "https://musicbrainz.org/artist/56639e59-2bb5-40bd-9d5a-97d964298b6f",
+    "@id": AUTHOR_URL,
     name: "Benjamin Dehli",
     address: {
         "@type": "PostalAddress",
@@ -202,13 +203,13 @@ const personJsonLd = {
     telephone: "+47 92 29 27 19",
     image: {
         "@type": "ImageObject",
-        url: "https://www.dehlimusikk.no/benjamin-dehli.jpg",
-        contentUrl: "https://www.dehlimusikk.no/benjamin-dehli.jpg",
+        url: `${WEBSITE_URL}/benjamin-dehli.jpg`,
+        contentUrl: `${WEBSITE_URL}/benjamin-dehli.jpg`,
         license: "https://creativecommons.org/licenses/by/4.0/legalcode",
-        acquireLicensePage: "https://www.dehlimusikk.no/#contact",
+        acquireLicensePage: `${WEBSITE_URL}/#contact`,
         copyrightNotice: "Benjamin Dehli",
         creditText: "Dehli Musikk",
-        creator: { "@id": "https://musicbrainz.org/artist/56639e59-2bb5-40bd-9d5a-97d964298b6f" }
+        creator: { "@id": AUTHOR_URL }
     },
     birthPlace: {
         "@type": "City",
@@ -222,7 +223,7 @@ const personJsonLd = {
     birthDate: "1989-09-11",
     naics: "711130",
     sameAs: [
-        "https://www.dehlimusikk.no/",
+        `${WEBSITE_URL}/`,
         "https://store.dehlimusikk.no/",
         "https://www.facebook.com/DehliMusikk/",
         "https://x.com/BenjaminDehli",
@@ -234,7 +235,7 @@ const personJsonLd = {
         "https://flickr.com/photos/projectdehli/",
         "https://benjamindehli.tumblr.com/",
         "https://github.com/benjamindehli",
-        "https://musicbrainz.org/artist/56639e59-2bb5-40bd-9d5a-97d964298b6f",
+        AUTHOR_URL,
         "https://soundcloud.com/benjamin-dehli",
         "https://soundcloud.com/rmw8t7jzah",
         "https://ko-fi.com/benjamindehli",
@@ -243,7 +244,7 @@ const personJsonLd = {
         "https://www.discogs.com/artist/6942564-Benjamin-Dehli",
         "https://www.wikidata.org/wiki/Q141757746"
     ],
-    brand: { "@id": "https://www.dehlimusikk.no/" },
+    brand: { "@id": `${WEBSITE_URL}/` },
     jobTitle: {
         "@context": "https://schema.org/",
         "@type": "DefinedTerm",
@@ -252,14 +253,14 @@ const personJsonLd = {
         url: "https://www.naics.com/naics-code-description/?code=711130",
         inDefinedTermSet: "NAICS (North American Industry Classification System)"
     },
-    worksFor: { "@id": "https://www.dehlimusikk.no/" },
+    worksFor: { "@id": `${WEBSITE_URL}/` },
     // description is set per language by SiteJsonLd
     memberOf: [
         {
             "@type": "OrganizationRole",
             memberOf: {
                 "@type": "MusicGroup",
-                "@id": "https://musicbrainz.org/artist/56639e59-2bb5-40bd-9d5a-97d964298b6f",
+                "@id": AUTHOR_URL,
                 name: "Benjamin Dehli"
             },
             roleName: [
@@ -314,7 +315,7 @@ const personJsonLd = {
             "@type": "OrganizationRole",
             memberOf: {
                 name: "Confusion",
-                "@id": "https://www.dehlimusikk.no/#artist-confusion",
+                "@id": `${WEBSITE_URL}/#artist-confusion`,
                 "@type": "MusicGroup"
             },
             roleName: ["Organ", "Piano", "Electric Piano", "Synthesizer", "Keyboards", "Accordion"],
@@ -327,16 +328,16 @@ const getWebsiteJsonLd = (lang: Lang) => ({
     "@context": "https://schema.org",
     "@type": "WebSite",
     // Distinct from the LocalBusiness, which owns https://www.dehlimusikk.no/
-    "@id": "https://www.dehlimusikk.no/#website",
+    "@id": `${WEBSITE_URL}/#website`,
     name: "Dehli Musikk",
-    url: "https://www.dehlimusikk.no",
+    url: WEBSITE_URL,
     inLanguage: ["no", "en"],
     potentialAction: {
         "@type": "SearchAction",
-        target: `https://www.dehlimusikk.no/${getLanguageSlug(lang)}search/?q={search_term_string}`,
+        target: `${WEBSITE_URL}/${getLanguageSlug(lang)}search/?q={search_term_string}`,
         "query-input": "required name=search_term_string"
     },
-    author: { "@id": "https://musicbrainz.org/artist/56639e59-2bb5-40bd-9d5a-97d964298b6f" }
+    author: { "@id": AUTHOR_URL }
 });
 
 const SiteJsonLd = ({ lang }: { lang: Lang }) => (

@@ -10,7 +10,7 @@ import Link from "next/link";
 // Helpers
 import { thumbnailImage } from "helpers/thumbnailUrls";
 import { getPrettyDate } from "helpers/dateFormatter";
-import { convertToUrlFriendlyString } from "helpers/urlFormatter";
+import { videoSlug } from "helpers/ids";
 import { convertStringToExcerpt } from "helpers/search";
 import { formatContentAsString, formatContentWithReactLinks } from "helpers/contentFormatter";
 
@@ -24,9 +24,8 @@ import ListItemVideo from "components/template/List/ListItem/ListItemVideo";
 // Stylesheets
 import style from "components/partials/Video.module.scss";
 import Button from "./Button";
+import { AUTHOR_URL, WEBSITE_URL } from "lib/constants";
 
-// The Person node in components/SiteJsonLd, which every page carries
-const PERSON_JSON_LD_ID = "https://musicbrainz.org/artist/56639e59-2bb5-40bd-9d5a-97d964298b6f";
 const OWN_YOUTUBE_CHANNEL = "@BenjaminDehli";
 
 const Video = ({
@@ -55,17 +54,17 @@ const Video = ({
         const snippet: { thumbnail: JsonLdImageObject; [key: string]: unknown } = {
             "@context": "https://schema.org",
             "@type": "VideoObject",
-            "@id": `https://www.dehlimusikk.no/videos/${convertToUrlFriendlyString(video.title.no)}/video/`,
+            "@id": `${WEBSITE_URL}/videos/${videoSlug(video, "no")}/video/`,
             name: video.title[lang],
             description: video.content[lang] ? formatContentAsString(video.content[lang]) : "",
             duration: video.duration,
-            url: `https://www.dehlimusikk.no/${languageSlug}videos/${videoId}/video/`,
+            url: `${WEBSITE_URL}/${languageSlug}videos/${videoId}/video/`,
             embedUrl: `https://www.youtube.com/embed/${video.youTubeId}`,
-            thumbnailUrl: `https://www.dehlimusikk.no${videoThumbnailSrc}`,
+            thumbnailUrl: `${WEBSITE_URL}${videoThumbnailSrc}`,
             thumbnail: {
                 "@type": "ImageObject",
-                url: `https://www.dehlimusikk.no${videoThumbnailSrc}`,
-                contentUrl: `https://www.dehlimusikk.no${videoThumbnailSrc}`
+                url: `${WEBSITE_URL}${videoThumbnailSrc}`,
+                contentUrl: `${WEBSITE_URL}${videoThumbnailSrc}`
             },
             datePublished: videoDate,
             dateModified: videoModifiedDate,
@@ -77,7 +76,7 @@ const Video = ({
             // that node instead of describing him again as an Organization.
             publisher:
                 video.youTubeChannelId === OWN_YOUTUBE_CHANNEL
-                    ? { "@id": PERSON_JSON_LD_ID }
+                    ? { "@id": AUTHOR_URL }
                     : {
                           "@type": "Organization",
                           name: video.youTubeUser?.trim(),
@@ -86,10 +85,10 @@ const Video = ({
         };
         if (video.copyright) {
             snippet.thumbnail.license = "https://creativecommons.org/licenses/by/4.0/legalcode";
-            snippet.thumbnail.acquireLicensePage = "https://www.dehlimusikk.no/#contact";
+            snippet.thumbnail.acquireLicensePage = `${WEBSITE_URL}/#contact`;
             snippet.thumbnail.copyrightNotice = "Benjamin Dehli";
             snippet.thumbnail.creditText = "Dehli Musikk";
-            snippet.thumbnail.creator = { "@id": PERSON_JSON_LD_ID };
+            snippet.thumbnail.creator = { "@id": AUTHOR_URL };
         }
         if (video.clips) {
             snippet.hasPart = video.clips.map((clip) => {
@@ -98,7 +97,7 @@ const Video = ({
                     name: clip.name[lang],
                     startOffset: clip.startOffset,
                     endOffset: clip.endOffset,
-                    url: `https://www.dehlimusikk.no/${languageSlug}videos/${videoId}/video/?t=${clip.startOffset}`
+                    url: `${WEBSITE_URL}/${languageSlug}videos/${videoId}/video/?t=${clip.startOffset}`
                 };
             });
         }
@@ -135,7 +134,7 @@ const Video = ({
 
     const image = thumbnailImage("/data/videos/web", video.thumbnailFilename, [55, 110, 350, 540]);
     const videoDate = new Date(video.timestamp);
-    const videoId = convertToUrlFriendlyString(video.title[lang]);
+    const videoId = videoSlug(video, lang);
     const videoPath = `/${languageSlug}videos/${videoId}/`;
     const videoContentString = video?.content?.[lang] || "";
     const videoDescription = fullscreen ? (

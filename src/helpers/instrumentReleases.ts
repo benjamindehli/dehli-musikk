@@ -1,11 +1,11 @@
 import type { LinkedRelease, Release, ReleaseInstrumentLink } from "types/content";
 import releasesInstruments from "data/releasesInstruments";
 import releases from "data/portfolio";
-import { convertToUrlFriendlyString } from "helpers/urlFormatter";
+import { releaseSlug } from "helpers/ids";
 
 const getRelease = (releaseId: string): Release | undefined => {
     return (releases as Release[]).find((release) => {
-        return convertToUrlFriendlyString(`${release.artistName} ${release.title}`) === releaseId;
+        return releaseSlug(release) === releaseId;
     });
 };
 

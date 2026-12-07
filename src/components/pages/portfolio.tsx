@@ -7,7 +7,7 @@ import List from "components/template/List";
 import ListItem from "components/template/List/ListItem";
 import Modal from "components/template/Modal";
 import Release from "components/partials/Portfolio/Release";
-import { convertToUrlFriendlyString } from "helpers/urlFormatter";
+import { releaseSlug } from "helpers/ids";
 import { getJsonLdIdForRelease } from "helpers/releaseHelpers";
 import { BACKDROP_LIST_ITEM_LIMIT } from "lib/constants";
 import { getLanguageSlug } from "lib/i18n";
@@ -67,7 +67,7 @@ export function PortfolioPage({ lang }: { lang: Lang }) {
     const t = translations[lang];
     const languageSlug = getLanguageSlug(lang);
     const releaseItems = releases.map((release, index) => {
-        const releaseId = convertToUrlFriendlyString(`${release.artistName} ${release.title}`);
+        const releaseId = releaseSlug(release);
         return {
             "@type": "MusicRecording",
             "@id": getJsonLdIdForRelease(release),
@@ -98,7 +98,7 @@ export function PortfolioPage({ lang }: { lang: Lang }) {
             <Container>
                 <List>
                     {releases.map((release, index) => {
-                        const releaseId = convertToUrlFriendlyString(`${release.artistName} ${release.title}`);
+                        const releaseId = releaseSlug(release);
                         return (
                             <ListItem key={releaseId}>
                                 <Release release={release} priority={index === 0} lang={lang} languageSlug={languageSlug} />
@@ -113,19 +113,18 @@ export function PortfolioPage({ lang }: { lang: Lang }) {
 
 export function getReleaseStaticParams() {
     return releases.map((release) => ({
-        releaseId: convertToUrlFriendlyString(`${release.artistName} ${release.title}`)
+        releaseId: releaseSlug(release)
     }));
 }
 
 function getRelease(releaseId: string) {
-    const index = releases.findIndex((r) => convertToUrlFriendlyString(`${r.artistName} ${r.title}`) === releaseId);
+    const index = releases.findIndex((r) => releaseSlug(r) === releaseId);
     if (index === -1) return null;
     const release = releases[index];
     return {
         ...release,
-        previousReleaseId: index > 0 ? convertToUrlFriendlyString(`${releases[index - 1].artistName} ${releases[index - 1].title}`) : null,
-        nextReleaseId:
-            index < releases.length - 1 ? convertToUrlFriendlyString(`${releases[index + 1].artistName} ${releases[index + 1].title}`) : null
+        previousReleaseId: index > 0 ? releaseSlug(releases[index - 1]) : null,
+        nextReleaseId: index < releases.length - 1 ? releaseSlug(releases[index + 1]) : null
     };
 }
 
@@ -204,7 +203,7 @@ export async function ReleaseDetailsPage({ lang, params }: { lang: Lang } & Rele
             <Container blur>
                 <List>
                     {releases.slice(0, BACKDROP_LIST_ITEM_LIMIT).map((r) => {
-                        const rId = convertToUrlFriendlyString(`${r.artistName} ${r.title}`);
+                        const rId = releaseSlug(r);
                         return (
                             <ListItem key={rId}>
                                 <Release release={r} lang={lang} languageSlug={languageSlug} />

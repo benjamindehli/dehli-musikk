@@ -3,13 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { EquipmentTypeKey } from "data/equipment";
-import { convertToUrlFriendlyString } from "helpers/urlFormatter";
+import { equipmentItemSlug } from "helpers/ids";
 import { readDataFile, writeDataFile } from "@admin/lib/dataFiles";
 import { Problems, text, type FormState } from "@admin/lib/forms";
 import { isEquipmentType, type EquipmentItem } from "./types";
 import { equipmentUsage } from "./usage";
 
-const slugOf = (item: EquipmentItem) => convertToUrlFriendlyString(`${item.brand} ${item.model}`);
+const slugOf = (item: EquipmentItem) => equipmentItemSlug(item);
 
 // The lists are kept in alphabetical order of brand and model, as they are today.
 const compare = (a: EquipmentItem, b: EquipmentItem) => `${a.brand} ${a.model}`.localeCompare(`${b.brand} ${b.model}`, "en");

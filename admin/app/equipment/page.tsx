@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { EquipmentTypeKey } from "data/equipment";
 import type { ProductEquipmentLink, ReleaseInstrumentLink } from "types/content";
-import { convertToUrlFriendlyString } from "helpers/urlFormatter";
+import { equipmentItemSlug } from "helpers/ids";
 import { readDataFile } from "@admin/lib/dataFiles";
 import { EQUIPMENT_TYPES, type EquipmentItem } from "./types";
 
@@ -40,7 +40,7 @@ export default async function EquipmentPage({ searchParams }: { searchParams: Pr
                         </thead>
                         <tbody>
                             {lists[i].map((item) => {
-                                const slug = convertToUrlFriendlyString(`${item.brand} ${item.model}`);
+                                const slug = equipmentItemSlug(item);
                                 const releases =
                                     type === "instruments" ? releaseLinks.filter((link) => !link.isProduct && link.equipmentId === slug).length : 0;
                                 const products = productLinks.filter((link) => link.equipmentId === slug).length;

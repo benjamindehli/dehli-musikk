@@ -9,11 +9,12 @@ type ChannelInfo = {
 };
 
 // Helpers
-import { convertToUrlFriendlyString } from "helpers/urlFormatter";
+import { postSlug, productSlug } from "helpers/ids";
 import { formatContentAsString } from "helpers/contentFormatter";
 import { getPriceCurrency, hasPrice } from "helpers/productPricing";
+import { WEBSITE_URL } from "lib/constants";
 
-const websiteUrl = "https://www.dehlimusikk.no";
+const websiteUrl = WEBSITE_URL;
 const feedPostCount = 20;
 
 const channelInfo: Record<Lang, ChannelInfo> = {
@@ -35,7 +36,7 @@ const escapeXml = (value: string) =>
     String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 
 const renderFeedItem = (post: Post, lang: Lang, languageSlug: string) => {
-    const postUrl = `${websiteUrl}/${languageSlug}posts/${convertToUrlFriendlyString(post.title[lang])}/`;
+    const postUrl = `${websiteUrl}/${languageSlug}posts/${postSlug(post, lang)}/`;
     const description = post.content[lang] ? formatContentAsString(post.content[lang]) : "";
     return [
         "<item>",
@@ -51,7 +52,7 @@ const renderFeedItem = (post: Post, lang: Lang, languageSlug: string) => {
 
 const STORE_CODE = "04516683628261596954";
 
-const getProductId = (product: Product) => convertToUrlFriendlyString(product.title);
+const getProductId = (product: Product) => productSlug(product);
 
 /*
  * Merchant Center rejects an item priced at zero, for both Shopping ads and free

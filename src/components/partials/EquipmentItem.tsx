@@ -23,7 +23,8 @@ import { getEquipmentItemDescription } from "helpers/equipmentDescription";
 import { getInstrumentReleases } from "helpers/instrumentReleases";
 import { getVideosForEquipmentItem } from "helpers/equipmentUsage";
 import { getProductsForEquipmentItem } from "helpers/productEquipment";
-import { convertToUrlFriendlyString } from "helpers/urlFormatter";
+import { productSlug, videoSlug } from "helpers/ids";
+import { AUTHOR_URL, WEBSITE_URL } from "lib/constants";
 
 const EquipmentItem = ({
     fullscreen = false,
@@ -54,14 +55,14 @@ const EquipmentItem = ({
             return {
                 "@context": "https://schema.org",
                 "@type": "ImageObject",
-                url: `https://www.dehlimusikk.no${imagePath}`,
-                contentUrl: `https://www.dehlimusikk.no${imagePath}`,
+                url: `${WEBSITE_URL}${imagePath}`,
+                contentUrl: `${WEBSITE_URL}${imagePath}`,
                 license: "https://creativecommons.org/licenses/by/4.0/legalcode",
-                acquireLicensePage: "https://www.dehlimusikk.no/#contact",
+                acquireLicensePage: `${WEBSITE_URL}/#contact`,
                 copyrightNotice: "Benjamin Dehli",
                 creditText: "Dehli Musikk",
                 creator: {
-                    "@id": "https://musicbrainz.org/artist/56639e59-2bb5-40bd-9d5a-97d964298b6f"
+                    "@id": AUTHOR_URL
                 }
             };
         });
@@ -86,10 +87,10 @@ const EquipmentItem = ({
         const snippet = {
             "@context": "https://schema.org",
             "@type": "Thing",
-            "@id": `https://www.dehlimusikk.no/equipment/${itemType}/${itemId}/`,
+            "@id": `${WEBSITE_URL}/equipment/${itemType}/${itemId}/`,
             name: itemName,
-            url: `https://www.dehlimusikk.no/${languageSlug}equipment/${itemType}/${itemId}/`,
-            image: `https://www.dehlimusikk.no${imagePath}`,
+            url: `${WEBSITE_URL}/${languageSlug}equipment/${itemType}/${itemId}/`,
+            image: `${WEBSITE_URL}${imagePath}`,
             description: getEquipmentItemDescription(itemName, videoCount, releaseCount, lang)
         };
         return <JsonLd data={snippet} />;
@@ -139,7 +140,7 @@ const EquipmentItem = ({
         const elementId = `equipment-item-videos-${itemId}`;
         if (!videos || !videos.length) return "";
         const listItems = videos.map((video) => {
-            const videoId = convertToUrlFriendlyString(video.title[lang]);
+            const videoId = videoSlug(video, lang);
             return (
                 <ListItem key={videoId} compact={true}>
                     <Video video={video} compact={true} lang={lang} languageSlug={languageSlug} />
@@ -210,7 +211,7 @@ const EquipmentItem = ({
             >
                 <List compact={true}>
                     {relatedProducts.map((relatedProduct) => (
-                        <ListItem key={convertToUrlFriendlyString(relatedProduct.title)} compact={true}>
+                        <ListItem key={productSlug(relatedProduct)} compact={true}>
                             <Product product={relatedProduct} compact={true} lang={lang} languageSlug={languageSlug} />
                         </ListItem>
                     ))}

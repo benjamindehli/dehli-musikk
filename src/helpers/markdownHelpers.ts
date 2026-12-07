@@ -103,7 +103,7 @@ import { getAdditionalProductLinks } from "helpers/productLinks";
 import { getPriceCurrency, hasPrice } from "helpers/productPricing";
 import { formatProductFormats } from "helpers/productSpecs";
 import { thumbnailUrl } from "helpers/thumbnailUrls";
-import { convertToUrlFriendlyString } from "helpers/urlFormatter";
+import { equipmentItemSlug, postSlug, productSlug, releaseSlug, videoSlug } from "helpers/ids";
 
 // Lib
 import { getLanguageSlug } from "lib/i18n";
@@ -347,41 +347,35 @@ export function markdownResponse(body: string) {
 
 /* --- identifiers ---------------------------------------------------------- */
 
-const productId = (product: Product) => convertToUrlFriendlyString(product.title);
-const postId = (post: Post, lang: Lang) => convertToUrlFriendlyString(post.title[lang]);
-const videoId = (video: Video, lang: Lang) => convertToUrlFriendlyString(video.title[lang]);
-const releaseId = (release: Release) => convertToUrlFriendlyString(`${release.artistName} ${release.title}`);
-const equipmentItemId = (item: EquipmentItemData) => convertToUrlFriendlyString(`${item.brand} ${item.model}`);
-
-const productPaths = (product: Product) => ({ no: `products/${productId(product)}/`, en: `products/${productId(product)}/` });
-const postPaths = (post: Post) => ({ no: `posts/${postId(post, "no")}/`, en: `posts/${postId(post, "en")}/` });
-const releasePaths = (release: Release) => ({ no: `portfolio/${releaseId(release)}/`, en: `portfolio/${releaseId(release)}/` });
+const productPaths = (product: Product) => ({ no: `products/${productSlug(product)}/`, en: `products/${productSlug(product)}/` });
+const postPaths = (post: Post) => ({ no: `posts/${postSlug(post, "no")}/`, en: `posts/${postSlug(post, "en")}/` });
+const releasePaths = (release: Release) => ({ no: `portfolio/${releaseSlug(release)}/`, en: `portfolio/${releaseSlug(release)}/` });
 // The modal URL and the theater URL hold the same video; only the theater one is
 // canonical, but both are real pages so both get a markdown sibling.
 const videoPaths = (video: Video, theater: boolean) => {
     const suffix = theater ? "video/" : "";
-    return { no: `videos/${videoId(video, "no")}/${suffix}`, en: `videos/${videoId(video, "en")}/${suffix}` };
+    return { no: `videos/${videoSlug(video, "no")}/${suffix}`, en: `videos/${videoSlug(video, "en")}/${suffix}` };
 };
 
 /* --- list item lines ------------------------------------------------------ */
 
 const productLine = (product: Product, lang: Lang) =>
-    `- [${product.title}](${absoluteUrl(lang, `products/${productId(product)}/`)}) (${isoDate(product.timestamp)}): ${truncate(formatContentAsString(product.content[lang]), 160)}`;
+    `- [${product.title}](${absoluteUrl(lang, `products/${productSlug(product)}/`)}) (${isoDate(product.timestamp)}): ${truncate(formatContentAsString(product.content[lang]), 160)}`;
 
 const postLine = (post: Post, lang: Lang) =>
-    `- [${post.title[lang]}](${absoluteUrl(lang, `posts/${postId(post, lang)}/`)}) (${isoDate(post.timestamp)}): ${truncate(formatContentAsString(post.content[lang]), 160)}`;
+    `- [${post.title[lang]}](${absoluteUrl(lang, `posts/${postSlug(post, lang)}/`)}) (${isoDate(post.timestamp)}): ${truncate(formatContentAsString(post.content[lang]), 160)}`;
 
 const videoLine = (video: Video, lang: Lang) =>
-    `- [${video.title[lang]}](${absoluteUrl(lang, `videos/${videoId(video, lang)}/video/`)}) (${isoDate(video.timestamp)}): ${truncate(formatContentAsString(video.content[lang]), 160)}`;
+    `- [${video.title[lang]}](${absoluteUrl(lang, `videos/${videoSlug(video, lang)}/video/`)}) (${isoDate(video.timestamp)}): ${truncate(formatContentAsString(video.content[lang]), 160)}`;
 
 const releaseLine = (release: Release, lang: Lang) => {
     const genre = release.genre ? `${release.genre}, ` : "";
-    return `- [${release.title} ${translations[lang].byConnector} ${release.artistName}](${absoluteUrl(lang, `portfolio/${releaseId(release)}/`)}) (${genre}${isoDate(release.releaseDate)})`;
+    return `- [${release.title} ${translations[lang].byConnector} ${release.artistName}](${absoluteUrl(lang, `portfolio/${releaseSlug(release)}/`)}) (${genre}${isoDate(release.releaseDate)})`;
 };
 
 const equipmentItemLine = (item: EquipmentItemData, equipmentType: string, lang: Lang) => {
     const itemName = `${item.brand} ${item.model}`;
-    return `- [${itemName}](${absoluteUrl(lang, `equipment/${equipmentType}/${equipmentItemId(item)}/`)})`;
+    return `- [${itemName}](${absoluteUrl(lang, `equipment/${equipmentType}/${equipmentItemSlug(item)}/`)})`;
 };
 
 /* --- home ----------------------------------------------------------------- */
@@ -446,7 +440,7 @@ export function getProductsMarkdown(lang: Lang) {
 }
 
 export function getProductMarkdown(lang: Lang, id: string) {
-    const product = products.find((candidate) => productId(candidate) === id);
+    const product = products.find((candidate) => productSlug(candidate) === id);
     if (!product) return null;
 
     const t = translations[lang];
@@ -486,7 +480,7 @@ export function getProductMarkdown(lang: Lang, id: string) {
     });
 }
 
-export const getProductIds = () => products.map(productId);
+export const getProductIds = () => products.map(productSlug);
 
 /* --- posts ---------------------------------------------------------------- */
 
@@ -503,7 +497,7 @@ export function getPostsMarkdown(lang: Lang) {
 }
 
 export function getPostMarkdown(lang: Lang, id: string) {
-    const post = posts.find((candidate) => postId(candidate, lang) === id);
+    const post = posts.find((candidate) => postSlug(candidate, lang) === id);
     if (!post) return null;
 
     const t = translations[lang];
@@ -528,7 +522,7 @@ export function getPostMarkdown(lang: Lang, id: string) {
     });
 }
 
-export const getPostIds = (lang: Lang) => (posts as Post[]).map((post) => postId(post, lang));
+export const getPostIds = (lang: Lang) => (posts as Post[]).map((post) => postSlug(post, lang));
 
 /* --- videos --------------------------------------------------------------- */
 
@@ -555,7 +549,7 @@ const formatOffset = (seconds: number) => {
 };
 
 export function getVideoMarkdown(lang: Lang, id: string, { theater = false }: { theater?: boolean } = {}) {
-    const video = videos.find((candidate) => videoId(candidate, lang) === id);
+    const video = videos.find((candidate) => videoSlug(candidate, lang) === id);
     if (!video) return null;
 
     const t = translations[lang];
@@ -582,7 +576,7 @@ export function getVideoMarkdown(lang: Lang, id: string, { theater = false }: { 
     });
 }
 
-export const getVideoIds = (lang: Lang) => (videos as Video[]).map((video) => videoId(video, lang));
+export const getVideoIds = (lang: Lang) => (videos as Video[]).map((video) => videoSlug(video, lang));
 
 /* --- portfolio ------------------------------------------------------------ */
 
@@ -599,7 +593,7 @@ export function getPortfolioMarkdown(lang: Lang) {
 }
 
 export function getReleaseMarkdown(lang: Lang, id: string) {
-    const release = releases.find((candidate) => releaseId(candidate) === id);
+    const release = releases.find((candidate) => releaseSlug(candidate) === id);
     if (!release) return null;
 
     const t = translations[lang];
@@ -629,7 +623,7 @@ export function getReleaseMarkdown(lang: Lang, id: string) {
     });
 }
 
-export const getReleaseIds = () => releases.map(releaseId);
+export const getReleaseIds = () => releases.map(releaseSlug);
 
 /* --- equipment ------------------------------------------------------------ */
 
@@ -672,7 +666,7 @@ export function getEquipmentTypeMarkdown(lang: Lang, equipmentType: string) {
 export function getEquipmentItemMarkdown(lang: Lang, equipmentType: string, id: string) {
     const equipmentTypeData = equipment[equipmentType as EquipmentTypeKey];
     if (!equipmentTypeData) return null;
-    const item = equipmentTypeData.items.find((candidate) => equipmentItemId(candidate) === id);
+    const item = equipmentTypeData.items.find((candidate) => equipmentItemSlug(candidate) === id);
     if (!item) return null;
 
     const t = translations[lang];
@@ -719,7 +713,9 @@ export function getEquipmentItemMarkdown(lang: Lang, equipmentType: string, id: 
 export const getEquipmentTypes = () => EQUIPMENT_TYPES;
 
 export const getEquipmentItemIds = () =>
-    EQUIPMENT_TYPES.flatMap((equipmentType) => equipment[equipmentType].items.map((item) => ({ equipmentType, equipmentId: equipmentItemId(item) })));
+    EQUIPMENT_TYPES.flatMap((equipmentType) =>
+        equipment[equipmentType].items.map((item) => ({ equipmentType, equipmentId: equipmentItemSlug(item) }))
+    );
 
 /* --- frequently asked questions ------------------------------------------- */
 

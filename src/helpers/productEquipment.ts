@@ -1,7 +1,7 @@
 import type { Product, ProductEquipmentRelation } from "types/content";
 import productsEquipment from "data/productsEquipment";
 import products from "data/products";
-import { convertToUrlFriendlyString } from "helpers/urlFormatter";
+import { productSlug } from "helpers/ids";
 
 /*
  * The products a piece of equipment contributed to, grouped by how.
@@ -23,7 +23,7 @@ export const getProductsForEquipmentItem = (equipmentId: string): ProductsByRela
 
     const grouped: ProductsByRelation = {};
     for (const product of products) {
-        const productId = convertToUrlFriendlyString(product.title);
+        const productId = productSlug(product);
         for (const link of links) {
             if (link.productId !== productId) continue;
             (grouped[link.relation] ??= []).push(product);

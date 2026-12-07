@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { Post, PostLink } from "types/content";
 import { convertToUrlFriendlyString } from "helpers/urlFormatter";
+import { postSlug } from "helpers/ids";
 import { readDataFile, writeDataFile } from "@admin/lib/dataFiles";
 import { fromOsloDate, toOsloDate } from "@admin/lib/dates";
 import { dateIdentifiers, newestFirstPosition } from "@admin/lib/identifiers";
@@ -64,7 +65,7 @@ export async function savePost(originalId: string | null, _previous: FormState, 
     // title in either language would be one page.
     for (const lang of ["no", "en"] as const) {
         const slug = convertToUrlFriendlyString(title[lang]);
-        const clash = posts.find((post, i) => i !== index && convertToUrlFriendlyString(post.title[lang]) === slug);
+        const clash = posts.find((post, i) => i !== index && postSlug(post, lang) === slug);
         if (slug && clash)
             problems.add(`Another post already has the ${lang === "no" ? "Norwegian" : "English"} URL posts/${slug}/ ("${clash.title[lang]}").`);
     }

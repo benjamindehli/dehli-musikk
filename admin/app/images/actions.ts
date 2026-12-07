@@ -6,6 +6,7 @@ import sharp from "sharp";
 import { revalidatePath } from "next/cache";
 import type { Post, Product, Release, Video } from "types/content";
 import { convertToUrlFriendlyString } from "helpers/urlFormatter";
+import { equipmentItemSlug, productSlug } from "helpers/ids";
 import { readDataFile, readReleases, REPO_ROOT } from "@admin/lib/dataFiles";
 import { CROP_POSITIONS, IMAGE_SECTIONS, type CropPosition, type ImageSectionKey } from "@admin/lib/imageSpecs";
 import { fetchSourceImage, writeThumbnails } from "@admin/lib/thumbnails";
@@ -27,14 +28,12 @@ async function setNameFor(section: ImageSectionKey, key: string): Promise<string
         case "releases":
             return (await readReleases<Release>())[`${key}.json`]?.thumbnailFilename;
         case "products":
-            return (await readDataFile<Product[]>("products"))
-                .map((product) => convertToUrlFriendlyString(product.title))
-                .find((slug) => slug === key);
+            return (await readDataFile<Product[]>("products")).map((product) => productSlug(product)).find((slug) => slug === key);
         case "instruments":
         case "effects":
         case "amplifiers":
             return (await readDataFile<{ brand: string; model: string }[]>(section))
-                .map((item) => convertToUrlFriendlyString(`${item.brand} ${item.model}`))
+                .map((item) => equipmentItemSlug(item))
                 .find((slug) => slug === key);
     }
 }

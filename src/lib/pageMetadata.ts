@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 
 export type Lang = "no" | "en";
 
-export const WEBSITE_URL = "https://www.dehlimusikk.no";
+import { AUTHOR_URL, WEBSITE_URL } from "lib/constants";
+
+export { AUTHOR_URL, WEBSITE_URL };
 
 const SITE_NAME = "Dehli Musikk";
 const TWITTER_HANDLE = "@BenjaminDehli";
@@ -21,7 +23,6 @@ export const OG_LOCALES: Record<Lang, string> = { no: "nb_NO", en: "en_US" };
 
 // Same identifier used as the author @id in the site's JSON-LD, so the author
 // resolves to one identity across both vocabularies.
-export const AUTHOR_URL = "https://musicbrainz.org/artist/56639e59-2bb5-40bd-9d5a-97d964298b6f";
 
 export const otherLang = (lang: Lang): Lang => (lang === "no" ? "en" : "no");
 

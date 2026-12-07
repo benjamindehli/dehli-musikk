@@ -23,7 +23,7 @@ import List from "components/template/List";
 // Helpers
 import { thumbnailImage } from "helpers/thumbnailUrls";
 import { getPrettyDate } from "helpers/dateFormatter";
-import { convertToUrlFriendlyString } from "helpers/urlFormatter";
+import { productSlug } from "helpers/ids";
 import { formatContentWithReactLinks } from "helpers/contentFormatter";
 import { convertStringToExcerpt } from "helpers/search";
 import { generateProductSnippet } from "helpers/richSnippetsGenerators";
@@ -140,7 +140,7 @@ const Product = ({
     };
 
     const renderReleasesList = (releases: LinkedRelease[], lang: Lang, product: ProductData) => {
-        const productId = convertToUrlFriendlyString(product.title);
+        const productId = productSlug(product);
         const elementId = `product-releases-${productId}`;
         if (releases && releases.length) {
             const listItems = releases.map((release) => {
@@ -163,7 +163,7 @@ const Product = ({
         }
     };
 
-    const productId = convertToUrlFriendlyString(product.title);
+    const productId = productSlug(product);
     const image = thumbnailImage("/data/products/web", productId, [55, 110, 350, 540]);
     const productDate = new Date(product.timestamp);
     const productPath = `/${languageSlug}products/${productId}/`;

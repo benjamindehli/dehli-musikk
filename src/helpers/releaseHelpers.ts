@@ -2,10 +2,12 @@ import type { Lang } from "lib/pageMetadata";
 import type { ArtistCollaboration, ArtistJsonLd, ArtistJsonLdId, Release } from "types/content";
 // Global functions
 import { convertToUrlFriendlyString } from "./urlFormatter";
+import { releaseSlug } from "helpers/ids";
 
 // Data
 import artistJsonLdIds from "data/artists/jsonLdIds";
 import collaborations from "data/artists/collaborations";
+import { WEBSITE_URL } from "lib/constants";
 
 function getArtistNamesFromArtistNameString(artistNameString: string): string[] {
     return artistNameString.split(/[,&]/).map((artistName) => artistName.trim());
@@ -37,7 +39,7 @@ export function getJsonLdIdForArtist(artistName: string): string {
         return artistJsonLdId.jsonLdId;
     } else {
         const formattedArtistName = convertToUrlFriendlyString(artistName);
-        return `https://www.dehlimusikk.no/#artist-${formattedArtistName}`;
+        return `${WEBSITE_URL}/#artist-${formattedArtistName}`;
     }
 }
 
@@ -75,7 +77,7 @@ export function getJsonLdIdForRelease(release: Release): string {
         // an optional chain does not narrow the property for the compiler.
         return release.jsonLdId as string;
     } else {
-        const formattedReleaseTitle = convertToUrlFriendlyString(`${release.artistName} ${release.title}`);
-        return `https://www.dehlimusikk.no/#release-${formattedReleaseTitle}`;
+        const formattedReleaseTitle = releaseSlug(release);
+        return `${WEBSITE_URL}/#release-${formattedReleaseTitle}`;
     }
 }

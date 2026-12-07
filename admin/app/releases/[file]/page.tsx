@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Product, Release, ReleaseInstrumentLink } from "types/content";
-import { convertToUrlFriendlyString } from "helpers/urlFormatter";
+import { equipmentItemSlug, productSlug } from "helpers/ids";
 import { readDataFile, readReleases } from "@admin/lib/dataFiles";
 import { toOsloDate } from "@admin/lib/dates";
 import { secondsToClock } from "@admin/lib/durations";
@@ -58,10 +58,10 @@ export default async function EditReleasePage({
 
     // Ids are the slugs the site derives, so a link here resolves to the same item there.
     const instruments: Choice[] = instrumentItems
-        .map((item) => ({ id: convertToUrlFriendlyString(`${item.brand} ${item.model}`), label: `${item.brand} ${item.model}` }))
+        .map((item) => ({ id: equipmentItemSlug(item), label: `${item.brand} ${item.model}` }))
         .sort((a, b) => a.label.localeCompare(b.label));
     const productChoices: Choice[] = products
-        .map((product) => ({ id: convertToUrlFriendlyString(product.title), label: product.title }))
+        .map((product) => ({ id: productSlug(product), label: product.title }))
         .sort((a, b) => a.label.localeCompare(b.label));
     // A link to an id neither list knows would otherwise have no checkbox, and
     // vanish on the next save. None exist today; this keeps it that way.

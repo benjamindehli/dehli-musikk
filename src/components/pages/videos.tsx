@@ -8,6 +8,7 @@ import ListItem from "components/template/List/ListItem";
 import Modal from "components/template/Modal";
 import Video from "components/partials/Video";
 import { convertToUrlFriendlyString } from "helpers/urlFormatter";
+import { videoSlug } from "helpers/ids";
 import { getPrettyDate } from "helpers/dateFormatter";
 import { formatContentAsString } from "helpers/contentFormatter";
 import { BACKDROP_LIST_ITEM_LIMIT } from "lib/constants";
@@ -78,7 +79,7 @@ export function VideosPage({ lang }: { lang: Lang }) {
         "@type": "ListItem",
         position: index + 1,
         name: video.title[lang],
-        url: `${WEBSITE_URL}/${languageSlug}videos/${convertToUrlFriendlyString(video.title[lang])}/video/`
+        url: `${WEBSITE_URL}/${languageSlug}videos/${videoSlug(video, lang)}/video/`
     }));
     const jsonLd = {
         "@context": "https://schema.org",
@@ -102,7 +103,7 @@ export function VideosPage({ lang }: { lang: Lang }) {
             <Container>
                 <List>
                     {videos.map((video, index) => {
-                        const videoId = convertToUrlFriendlyString(video.title[lang]);
+                        const videoId = videoSlug(video, lang);
                         return (
                             <ListItem key={videoId}>
                                 <Video video={video} priority={index === 0} lang={lang} languageSlug={languageSlug} />
@@ -117,7 +118,7 @@ export function VideosPage({ lang }: { lang: Lang }) {
 
 export function getVideoStaticParams(lang: Lang) {
     return videos.map((video) => ({
-        videoId: convertToUrlFriendlyString(video.title[lang])
+        videoId: videoSlug(video, lang)
     }));
 }
 
@@ -126,8 +127,8 @@ function getVideo(lang: Lang, videoId: string) {
     if (index === -1) return null;
     return {
         ...videos[index],
-        previousVideoId: index > 0 ? convertToUrlFriendlyString(videos[index - 1].title[lang]) : null,
-        nextVideoId: index < videos.length - 1 ? convertToUrlFriendlyString(videos[index + 1].title[lang]) : null
+        previousVideoId: index > 0 ? videoSlug(videos[index - 1], lang) : null,
+        nextVideoId: index < videos.length - 1 ? videoSlug(videos[index + 1], lang) : null
     };
 }
 
@@ -146,8 +147,8 @@ const videoMetaDescription = (video: object, lang: Lang): string | undefined =>
 
 function getCanonicalVideoPaths(video: { title: Record<Lang, string> }) {
     return {
-        no: `videos/${convertToUrlFriendlyString(video.title.no)}/video/`,
-        en: `videos/${convertToUrlFriendlyString(video.title.en)}/video/`
+        no: `videos/${videoSlug(video, "no")}/video/`,
+        en: `videos/${videoSlug(video, "en")}/video/`
     };
 }
 

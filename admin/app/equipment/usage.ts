@@ -2,7 +2,7 @@ import "server-only";
 
 import type { EquipmentTypeKey } from "data/equipment";
 import type { Post, Product, ProductEquipmentLink, Release, ReleaseInstrumentLink, Video } from "types/content";
-import { convertToUrlFriendlyString } from "helpers/urlFormatter";
+import { productSlug } from "helpers/ids";
 import { readDataFile, readReleases } from "@admin/lib/dataFiles";
 
 export type EquipmentUsage = {
@@ -44,7 +44,7 @@ export async function equipmentUsage(type: EquipmentTypeKey, slug: string): Prom
             .filter((link) => link.equipmentId === slug)
             .map((link) => ({
                 slug: link.productId,
-                label: products.find((product) => convertToUrlFriendlyString(product.title) === link.productId)?.title ?? link.productId,
+                label: products.find((product) => productSlug(product) === link.productId)?.title ?? link.productId,
                 relation: link.relation
             })),
         mentions: [
@@ -54,7 +54,7 @@ export async function equipmentUsage(type: EquipmentTypeKey, slug: string): Prom
                 .map((video) => ({ href: `/videos/${video.thumbnailFilename}/`, label: `Video: ${video.title.no}` })),
             ...products
                 .filter((product) => mentions(product.content))
-                .map((product) => ({ href: `/products/${convertToUrlFriendlyString(product.title)}/`, label: `Product: ${product.title}` }))
+                .map((product) => ({ href: `/products/${productSlug(product)}/`, label: `Product: ${product.title}` }))
         ]
     };
 }

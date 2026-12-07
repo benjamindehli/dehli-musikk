@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { Release, ReleaseAlbum, ReleaseInstrumentLink, ReleaseLinks } from "types/content";
-import { convertToUrlFriendlyString } from "helpers/urlFormatter";
+import { releaseSlug } from "helpers/ids";
 import { deleteReleaseFile, readDataFile, readReleases, RELEASE_FILE, writeDataFile, writeRelease } from "@admin/lib/dataFiles";
 import { fromOsloDate, toOsloDate } from "@admin/lib/dates";
 import { clockToSeconds, secondsToClock, secondsToIso } from "@admin/lib/durations";
@@ -108,7 +108,7 @@ export async function saveRelease(originalFile: string | null, _previous: FormSt
 
     const links = readLinks(form, existing?.links, problems);
 
-    const slug = existing ? existing.slug : convertToUrlFriendlyString(`${artistName} ${title}`);
+    const slug = existing ? existing.slug : releaseSlug({ artistName, title });
     const fileName = existing ? originalFile! : `${camelize(artistName)}_${camelize(title)}.json`;
     if (!existing) {
         if (releases[fileName]) problems.add(`There is already a release file named ${fileName}.`);

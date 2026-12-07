@@ -10,7 +10,7 @@ import ListItemContentHeader from "components/template/List/ListItem/ListItemCon
 import ListItemThumbnail from "components/template/List/ListItem/ListItemThumbnail";
 import Modal from "components/template/Modal";
 import EquipmentItem from "components/partials/EquipmentItem";
-import { convertToUrlFriendlyString } from "helpers/urlFormatter";
+import { equipmentItemSlug } from "helpers/ids";
 import { getEquipmentItemDescription } from "helpers/equipmentDescription";
 import { getInstrumentReleases } from "helpers/instrumentReleases";
 import { getVideosForEquipmentItem } from "helpers/equipmentUsage";
@@ -191,7 +191,7 @@ export async function EquipmentTypePage({ lang, params }: { lang: Lang } & Equip
     const description = t.typeDescription(typeName);
 
     const equipmentItems = equipmentTypeData.items.map((item, index) => {
-        const itemId = convertToUrlFriendlyString(`${item.brand} ${item.model}`);
+        const itemId = equipmentItemSlug(item);
         return {
             "@type": "ListItem",
             "@id": `${WEBSITE_URL}/equipment/${equipmentType}/${itemId}/`,
@@ -225,7 +225,7 @@ export async function EquipmentTypePage({ lang, params }: { lang: Lang } & Equip
             <Container>
                 <List>
                     {equipmentTypeData.items.map((item, index) => {
-                        const itemId = convertToUrlFriendlyString(`${item.brand} ${item.model}`);
+                        const itemId = equipmentItemSlug(item);
                         return (
                             <ListItem key={itemId}>
                                 <EquipmentItem
@@ -249,7 +249,7 @@ export function getEquipmentItemStaticParams() {
     return VALID_EQUIPMENT_TYPES.flatMap((equipmentType) =>
         equipment[equipmentType].items.map((item) => ({
             equipmentType,
-            equipmentId: convertToUrlFriendlyString(`${item.brand} ${item.model}`)
+            equipmentId: equipmentItemSlug(item)
         }))
     );
 }
@@ -257,17 +257,13 @@ export function getEquipmentItemStaticParams() {
 function getEquipmentItem(equipmentType: string, equipmentId: string) {
     const typeData = getEquipmentType(equipmentType);
     if (!typeData) return null;
-    const index = typeData.items.findIndex((item) => convertToUrlFriendlyString(`${item.brand} ${item.model}`) === equipmentId);
+    const index = typeData.items.findIndex((item) => equipmentItemSlug(item) === equipmentId);
     if (index === -1) return null;
     const item = typeData.items[index];
     return {
         ...item,
-        previousEquipmentItemId:
-            index > 0 ? convertToUrlFriendlyString(`${typeData.items[index - 1].brand} ${typeData.items[index - 1].model}`) : null,
-        nextEquipmentItemId:
-            index < typeData.items.length - 1
-                ? convertToUrlFriendlyString(`${typeData.items[index + 1].brand} ${typeData.items[index + 1].model}`)
-                : null
+        previousEquipmentItemId: index > 0 ? equipmentItemSlug(typeData.items[index - 1]) : null,
+        nextEquipmentItemId: index < typeData.items.length - 1 ? equipmentItemSlug(typeData.items[index + 1]) : null
     };
 }
 
@@ -347,7 +343,7 @@ export async function EquipmentItemPage({ lang, params }: { lang: Lang } & Equip
             <Container blur>
                 <List>
                     {equipmentTypeData.items.slice(0, BACKDROP_LIST_ITEM_LIMIT).map((e) => {
-                        const eId = convertToUrlFriendlyString(`${e.brand} ${e.model}`);
+                        const eId = equipmentItemSlug(e);
                         return (
                             <ListItem key={eId}>
                                 <EquipmentItem item={e} itemId={eId} itemType={equipmentType} lang={lang} languageSlug={languageSlug} />

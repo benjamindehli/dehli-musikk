@@ -11,27 +11,14 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+// The site's own slug function rather than a copy of it: urlFormatter.ts has no
+// imports, so Node's built-in type stripping can load it as it is. A copy had
+// to be kept in step by hand, and one that drifted would check for files under
+// names the site never uses.
+import { convertToUrlFriendlyString as slug } from "../src/helpers/urlFormatter.ts";
 
 const ROOT = process.cwd();
 const readJson = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), "utf8"));
-
-// Mirrors convertToUrlFriendlyString for the cases these ids use
-const slug = (value) =>
-    value
-        .toLowerCase()
-        .replace(/&/g, " and ")
-        .replace(/\+/g, " plus ")
-        .replace(/[æä]/g, "ae")
-        .replace(/[øö]/g, "oe")
-        .replace(/å/g, "aa")
-        .replace(/ë/g, "e")
-        .replace(/[/]/g, "-")
-        .replace(/[.,]/g, "-")
-        .replace(/( - )/g, "-")
-        .replace(/\s+/g, "-")
-        .replace(/[^a-z0-9-]+/g, "")
-        .replace(/-{2,}/g, "-")
-        .replace(/^[^a-z0-9]*|[^a-z0-9]*$/g, "");
 
 const groups = [];
 

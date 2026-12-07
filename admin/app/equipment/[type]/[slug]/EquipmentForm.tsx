@@ -2,7 +2,7 @@
 
 import { startTransition, useActionState, useState, type FormEvent } from "react";
 import type { EquipmentTypeKey } from "data/equipment";
-import { convertToUrlFriendlyString } from "helpers/urlFormatter";
+import { equipmentItemSlug } from "helpers/ids";
 import { IDLE, type FormState } from "@admin/lib/forms";
 import FormStatus from "@admin/components/FormStatus";
 import { deleteEquipment, saveEquipment } from "../../actions";
@@ -12,7 +12,7 @@ export default function EquipmentForm({ type, slug, brand, model }: { type: Equi
     const [deleteState, setDeleteState] = useState<FormState>(IDLE);
     const [current, setCurrent] = useState({ brand, model });
     const isNew = slug === null;
-    const newSlug = convertToUrlFriendlyString(`${current.brand} ${current.model}`);
+    const newSlug = equipmentItemSlug(current);
 
     const submit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();

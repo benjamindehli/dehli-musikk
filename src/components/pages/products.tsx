@@ -8,6 +8,7 @@ import ListItem from "components/template/List/ListItem";
 import Modal from "components/template/Modal";
 import Product from "components/partials/Product";
 import { convertToUrlFriendlyString } from "helpers/urlFormatter";
+import { productSlug } from "helpers/ids";
 import { getPrettyDate } from "helpers/dateFormatter";
 import { formatContentAsString } from "helpers/contentFormatter";
 import { generateProductSnippet } from "helpers/richSnippetsGenerators";
@@ -89,7 +90,7 @@ export function ProductsPage({ lang }: { lang: Lang }) {
             <Container>
                 <List>
                     {products.map((product, index) => {
-                        const productId = convertToUrlFriendlyString(product.title);
+                        const productId = productSlug(product);
                         return (
                             <ListItem key={productId}>
                                 <Product product={product} priority={index === 0} lang={lang} languageSlug={languageSlug} />
@@ -104,7 +105,7 @@ export function ProductsPage({ lang }: { lang: Lang }) {
 
 export function getProductStaticParams() {
     return products.map((product) => ({
-        productId: convertToUrlFriendlyString(product.title)
+        productId: productSlug(product)
     }));
 }
 
@@ -113,8 +114,8 @@ function getProduct(productId: string) {
     if (index === -1) return null;
     return {
         ...products[index],
-        previousProductId: index > 0 ? convertToUrlFriendlyString(products[index - 1].title) : null,
-        nextProductId: index < products.length - 1 ? convertToUrlFriendlyString(products[index + 1].title) : null
+        previousProductId: index > 0 ? productSlug(products[index - 1]) : null,
+        nextProductId: index < products.length - 1 ? productSlug(products[index + 1]) : null
     };
 }
 

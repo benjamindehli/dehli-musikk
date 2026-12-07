@@ -7,6 +7,7 @@ import SiteJsonLd from "components/SiteJsonLd";
 import WebMcpTools from "components/partials/WebMcpTools";
 import { preload } from "react-dom";
 import style from "App.module.scss";
+import { WEBSITE_URL } from "lib/constants";
 
 export default function EnLayout({ children }: { children: React.ReactNode }) {
     /*
@@ -25,7 +26,7 @@ export default function EnLayout({ children }: { children: React.ReactNode }) {
                     visitor presses play, so a page-load hint would open a
                     connection that most pages never use. ListItemVideo warms it
                     when someone is about to click instead. */}
-                <link rel="alternate" type="application/rss+xml" title="Dehli Musikk news" href="https://www.dehlimusikk.no/feed-en.rss" />
+                <link rel="alternate" type="application/rss+xml" title="Dehli Musikk news" href={`${WEBSITE_URL}/feed-en.rss`} />
                 <SiteJsonLd lang="en" />
             </head>
             <body>

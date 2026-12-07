@@ -2,7 +2,7 @@
 
 import { startTransition, useActionState, useState, type FormEvent } from "react";
 import type { ReleaseLinks } from "types/content";
-import { convertToUrlFriendlyString } from "helpers/urlFormatter";
+import { releaseSlug } from "helpers/ids";
 import { IDLE, type FormState } from "@admin/lib/forms";
 import FormStatus from "@admin/components/FormStatus";
 import { deleteRelease, fetchFromSpotify, saveRelease } from "../actions";
@@ -54,7 +54,7 @@ export default function ReleaseForm({
     const [links, setLinks] = useState<ReleaseLinks>(initial.links);
     const [lookup, setLookup] = useState<{ busy: boolean; message?: string }>({ busy: false });
     const isNew = initial.file === null;
-    const slug = initial.slug ?? convertToUrlFriendlyString(`${artistName} ${title}`);
+    const slug = initial.slug ?? releaseSlug({ artistName, title });
 
     /*
      * Fills only what is still empty. A lookup on an existing release is for

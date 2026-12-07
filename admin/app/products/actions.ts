@@ -8,6 +8,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { ContentLink, Localized, Product, ProductEquipmentLink, ProductEquipmentRelation } from "types/content";
 import { convertToUrlFriendlyString } from "helpers/urlFormatter";
+import { productSlug } from "helpers/ids";
 import { readDataFile, REPO_ROOT, writeDataFile } from "@admin/lib/dataFiles";
 import { fromOsloDate, toOsloDate } from "@admin/lib/dates";
 import { isAbsoluteUrl, Problems, text, texts, type FormState } from "@admin/lib/forms";
@@ -112,7 +113,7 @@ function updateEquipmentLinks(all: ProductEquipmentLink[], productId: string, wa
 
 export async function saveProduct(originalSlug: string | null, _previous: FormState, form: FormData): Promise<FormState> {
     const products = await readDataFile<Product[]>("products");
-    const index = originalSlug === null ? -1 : products.findIndex((product) => convertToUrlFriendlyString(product.title) === originalSlug);
+    const index = originalSlug === null ? -1 : products.findIndex((product) => productSlug(product) === originalSlug);
     if (originalSlug !== null && index === -1) return { status: "error", errors: [`Product ${originalSlug} no longer exists.`] };
     const existing = index === -1 ? undefined : products[index];
 
@@ -124,8 +125,7 @@ export async function saveProduct(originalSlug: string | null, _previous: FormSt
             `That title would move the product from products/${originalSlug}/ to products/${slug}/. Its images, equipment links, release links and the posts that link to it all use the old one, so a rename has to be done by hand.`
         );
     }
-    if (!existing && products.some((product) => convertToUrlFriendlyString(product.title) === slug))
-        problems.add(`There is already a product at products/${slug}/.`);
+    if (!existing && products.some((product) => productSlug(product) === slug)) problems.add(`There is already a product at products/${slug}/.`);
 
     const content = localized(form, "content");
     if (!content.no || !content.en) problems.add("The description is required in both languages.");
