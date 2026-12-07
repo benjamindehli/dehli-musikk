@@ -31,11 +31,13 @@ export default function config(phase) {
         serverExternalPackages: ["sharp"],
         // Thumbnails are made from uploaded originals: camera photos and full
         // resolution screenshots run to 8 MB, against a 1 MB default.
-        experimental: { serverActions: { bodySizeLimit: "45mb" } },
+        // agentUpgrade: false keeps next dev from writing its upgrade block to admin/AGENTS.md.
+        experimental: { serverActions: { bodySizeLimit: "45mb" }, agentUpgrade: false },
         // Same URL shape as the site, so the hrefs here can be written the same way.
         trailingSlash: true,
         devIndicators: false,
-        // next dev otherwise writes an AGENTS.md into admin/ on every start.
+        // next dev otherwise writes an AGENTS.md into admin/ on every start
+        // (see agentUpgrade above for the other half).
         agentRules: false
     };
 }
