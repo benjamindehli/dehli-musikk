@@ -3,7 +3,7 @@ import type { LangProps } from "types/content";
 // Dependencies
 import { getArtistNamesStringFromReleases } from "helpers/releaseHelpers";
 import React from "react";
-import Link from "next/link";
+import Link from "components/template/HoverPrefetchLink";
 
 // Data
 import releases from "data/portfolio";

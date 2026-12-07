@@ -19,7 +19,7 @@ import {
     faSliders,
     faComments
 } from "@fortawesome/free-solid-svg-icons";
-import Link from "next/link";
+import Link from "components/template/HoverPrefetchLink";
 
 // Lib
 import { useLang } from "lib/LangContext";
@@ -105,8 +105,6 @@ const SearchField = () => {
             <picture>
                 <source srcSet={`${thumbnailPaths.avif} 1x, ${thumbnailPaths.avif110} 2x`} type="image/avif" />
                 <source srcSet={`${thumbnailPaths.webp} 1x, ${thumbnailPaths.webp110} 2x`} type="image/webp" />
-                {thumbnailPaths.jpg ? <source srcSet={`${thumbnailPaths.jpg} 1x, ${thumbnailPaths.jpg110} 2x`} type="image/jpeg" /> : ""}
-                {thumbnailPaths.png ? <source srcSet={`${thumbnailPaths.png} 1x, ${thumbnailPaths.png110} 2x`} type="image/png" /> : ""}
                 <img src={thumbnailPaths.jpg ? thumbnailPaths.jpg : thumbnailPaths.png} width="55" height="55" alt={alt} />
             </picture>
         );

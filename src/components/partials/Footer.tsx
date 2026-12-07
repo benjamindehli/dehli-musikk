@@ -2,7 +2,7 @@ import type { Lang } from "lib/pageMetadata";
 
 // Dependencies
 import React from "react";
-import Link from "next/link";
+import Link from "components/template/HoverPrefetchLink";
 
 // Lib
 import { getLanguageSlug } from "lib/i18n";

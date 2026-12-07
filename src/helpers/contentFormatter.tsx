@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Fragment } from "react";
-import Link from "next/link";
+import Link from "components/template/HoverPrefetchLink";
 
 /*
  * A link target that is not a path into this site: it carries a scheme

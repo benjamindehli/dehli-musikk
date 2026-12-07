@@ -1,6 +1,6 @@
 // Dependencies
 import React from "react";
-import Link from "next/link";
+import Link from "components/template/HoverPrefetchLink";
 
 // Components
 import JsonLd from "components/JsonLd";

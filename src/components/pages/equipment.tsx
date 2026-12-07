@@ -115,7 +115,6 @@ export function EquipmentPage({ lang }: { lang: Lang }) {
                                         rather than listed as w candidates alongside the square ones. */}
                                     <source srcSet={`${image.avif55} 1x, ${image.avif110} 2x`} type="image/avif" media="(max-width: 599px)" />
                                     <source srcSet={`${image.webp55} 1x, ${image.webp110} 2x`} type="image/webp" media="(max-width: 599px)" />
-                                    <source srcSet={`${image.jpg55} 1x, ${image.jpg110} 2x`} type="image/jpeg" media="(max-width: 599px)" />
                                     <source
                                         sizes="175px"
                                         srcSet={`${image.avif350} 350w, ${image.avif540} 540w, ${image.avif945} 945w`}
@@ -125,11 +124,6 @@ export function EquipmentPage({ lang }: { lang: Lang }) {
                                         sizes="175px"
                                         srcSet={`${image.webp350} 350w, ${image.webp540} 540w, ${image.webp945} 945w`}
                                         type="image/webp"
-                                    />
-                                    <source
-                                        sizes="175px"
-                                        srcSet={`${image.jpg350} 350w, ${image.jpg540} 540w, ${image.jpg945} 945w`}
-                                        type="image/jpeg"
                                     />
                                     <img loading="lazy" width="350" height="260" src={image.jpg350} alt={equipmentType.name[lang]} />
                                 </ListItemThumbnail>

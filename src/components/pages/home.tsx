@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "components/template/HoverPrefetchLink";
 import Button from "components/partials/Button";
 import Container from "components/template/Container";
 import IntroContent from "components/partials/IntroContent";

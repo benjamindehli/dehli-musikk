@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "components/template/HoverPrefetchLink";
 import { getLanguageSlug } from "lib/i18n";
 import { socialMetadata, WEBSITE_URL, type Lang } from "lib/pageMetadata";
 import { sectionLinks } from "lib/sectionLinks";

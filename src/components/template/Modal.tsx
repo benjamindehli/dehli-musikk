@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "components/template/HoverPrefetchLink";
 import ModalKeyboardHandler from "components/template/Modal/ModalKeyboardHandler";
 import style from "components/template/Modal.module.scss";
 

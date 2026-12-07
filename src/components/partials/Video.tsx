@@ -5,7 +5,7 @@ import type { Video as VideoData } from "types/content";
 // Dependencies
 import JsonLd from "components/JsonLd";
 import React from "react";
-import Link from "next/link";
+import Link from "components/template/HoverPrefetchLink";
 
 // Helpers
 import { thumbnailImage } from "helpers/thumbnailUrls";
@@ -114,7 +114,6 @@ const Video = ({
                 <React.Fragment>
                     <source srcSet={`${image.avif55} 1x, ${image.avif110} 2x`} type="image/avif" />
                     <source srcSet={`${image.webp55} 1x, ${image.webp110} 2x`} type="image/webp" />
-                    <source srcSet={`${image.jpg55} 1x, ${image.jpg110} 2x`} type="image/jpeg" />
                     <img {...loadingAttributes} src={image.jpg55 as string} data-width="55" data-height="55" alt={altText} />
                 </React.Fragment>
             );
@@ -123,10 +122,8 @@ const Video = ({
             <React.Fragment>
                 <source srcSet={`${image.avif55} 1x, ${image.avif110} 2x`} type="image/avif" media="(max-width: 599px)" />
                 <source srcSet={`${image.webp55} 1x, ${image.webp110} 2x`} type="image/webp" media="(max-width: 599px)" />
-                <source srcSet={`${image.jpg55} 1x, ${image.jpg110} 2x`} type="image/jpeg" media="(max-width: 599px)" />
                 <source srcSet={`${image.avif350} 1x, ${image.avif540} 2x`} type="image/avif" />
                 <source srcSet={`${image.webp350} 1x, ${image.webp540} 2x`} type="image/webp" />
-                <source srcSet={`${image.jpg350} 1x, ${image.jpg540} 2x`} type="image/jpeg" />
                 <img {...loadingAttributes} src={image.jpg350 as string} data-width="350" data-height="197" alt={altText} />
             </React.Fragment>
         );

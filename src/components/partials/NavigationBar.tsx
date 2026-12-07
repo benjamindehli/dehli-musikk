@@ -3,7 +3,7 @@ import type { Lang } from "lib/pageMetadata";
 
 // Dependencies
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "components/template/HoverPrefetchLink";
 import { usePathname } from "next/navigation";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faLanguage, faChevronDown, faMusic, faPhotoFilm, faFilm, faCartShopping, faGuitar, faComments } from "@fortawesome/free-solid-svg-icons";

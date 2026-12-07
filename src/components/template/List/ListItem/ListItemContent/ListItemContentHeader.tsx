@@ -1,6 +1,6 @@
 // Dependencies
 import React from "react";
-import Link from "next/link";
+import Link from "components/template/HoverPrefetchLink";
 
 // Types
 import type { ListItemLink } from "components/template/List/ListItem/listItemLink";
