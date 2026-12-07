@@ -78,9 +78,10 @@ import wildWhensSailinSarah from "./releases/data/wildWhens_sailinSarah.json";
 import wildWhensTravellinMan from "./releases/data/wildWhens_travellinMan.json";
 import wolfMoonFeverDiggingIntoMyPast from "./releases/data/wolfMoonFever_diggingintoMyPast.json";
 import wolfMoonFeverSeaOfGreen from "./releases/data/wolfMoonFever_seaofGreen.json";
+import wolfMoonFeverSleep from "./releases/data/wolfMoonFever_sleep.json";
 import wolfMoonFeverTheKeeperoftheLighthouse from "./releases/data/wolfMoonFever_theKeeperoftheLighthouse.json";
 
-const latestReleases = [hauntedBySilhouettesArrival, hauntedBySilhouettesWarInstinct, hauntedBySilhouettesTragedians];
+const latestReleases = [wolfMoonFeverSleep, hauntedBySilhouettesArrival, hauntedBySilhouettesWarInstinct];
 
 const allReleases = [
     twentyTwentyVisionAbyssWithinMe,
@@ -163,6 +164,7 @@ const allReleases = [
     wildWhensTravellinMan,
     wolfMoonFeverDiggingIntoMyPast,
     wolfMoonFeverSeaOfGreen,
+    wolfMoonFeverSleep,
     wolfMoonFeverTheKeeperoftheLighthouse
 ];
 
