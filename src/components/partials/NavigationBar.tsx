@@ -145,7 +145,7 @@ const NavigationBar = () => {
         // screen readers agree, instead of landing on links behind the overlay.
         <div className={style.navigationBar} inert={isModalOpen}>
             <button onClick={handleShowSidebarClick} className={style.menuButton} aria-label={lang === "en" ? "Show menu" : "Vis meny"}>
-                <img src="/images/menuIcon.svg" className={style.menuIcon} alt="" aria-hidden="true" />
+                <img src="/images/menuIcon.svg" className={style.menuIcon} alt="" aria-hidden="true" fetchPriority="low" />
             </button>
 
             <SearchField />

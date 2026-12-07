@@ -72,13 +72,6 @@
     padding: 64px 24px;
     margin: auto;
 
-    &.fullWidthSm {
-        padding: 20px 0;
-        @media (min-width: breakpoints.$screen-sm) {
-            padding: 64px 24px;
-        }
-    }
-
     > h2 {
         text-align: center;
         font-size: 1.8em;

@@ -76,21 +76,6 @@
             }
         }
 
-        &.pianobook {
-            &:hover,
-            &:focus {
-                background-color: #002b2a;
-            }
-            & svg {
-                height: 34px;
-                width: 34px;
-                stroke-width: 150;
-                position: relative;
-                top: 2px;
-                left: 2px;
-            }
-        }
-
         &.gumroad {
             &:hover,
             &:focus {

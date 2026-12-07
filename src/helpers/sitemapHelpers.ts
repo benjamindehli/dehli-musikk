@@ -46,11 +46,11 @@ import { formatContentAsString } from "helpers/contentFormatter";
 import { SITE_ORIGIN } from "lib/constants";
 import { thumbnailUrl, thumbnailVersion, withThumbnailVersion } from "helpers/thumbnailUrls";
 import { osloIsoDate } from "helpers/dateFormatter";
+import { getLanguageSlug } from "lib/i18n";
 
-// Redux store
 const languageSlug: Record<Lang, string> = {
-    no: "",
-    en: "en/"
+    no: getLanguageSlug("no"),
+    en: getLanguageSlug("en")
 };
 
 function absoluteUrl(url: string): string {

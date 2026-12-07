@@ -115,7 +115,7 @@ function SearchContent() {
                     <List compact={true}>
                         {searchResults.map((searchResult, index) => (
                             <ListItem compact={true} key={index}>
-                                <SearchResult searchResult={searchResult} lang={lang} />
+                                <SearchResult searchResult={searchResult} />
                             </ListItem>
                         ))}
                     </List>

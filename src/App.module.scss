@@ -4,7 +4,7 @@
 @font-face {
     font-family: "Roboto";
     font-display: swap;
-    // Served from public/ rather than imported from src/assets, so the URL is
+    // Served from public/ rather than imported through the bundler, so the URL is
     // stable and the layouts can preload it. Importing it here would have Next
     // emit a hashed /_next/static/media path that no link tag can name, leaving
     // the font undiscoverable until the stylesheet has been parsed.
