@@ -6,7 +6,7 @@
         "node": ">=22"
     },
     "dependencies": {
-        "firebase-tools": "15.37.0",
-        "wrangler": "4.169.0"
+        "firebase-tools": "15.38.1",
+        "wrangler": "4.171.1"
     }
 }
