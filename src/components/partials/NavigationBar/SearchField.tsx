@@ -24,11 +24,17 @@ import Link from "components/template/HoverPrefetchLink";
 // Lib
 import { useLang } from "lib/LangContext";
 
-// Helpers
-import { getSearchResults } from "helpers/search";
-
 // Stylesheets
 import style from "components/partials/NavigationBar/SearchField.module.scss";
+
+/*
+ * The search code is loaded on first use rather than with the page. This field
+ * is in the navigation bar on every page, and a static import put the whole
+ * scoring module (about 30 KB) into every page's JavaScript for a box most
+ * visitors never type in. Focusing the field starts the download, so it is
+ * normally there before the first keystroke needs it.
+ */
+const loadSearch = () => import("helpers/search");
 
 const SearchField = () => {
     const router = useRouter();
@@ -42,9 +48,16 @@ const SearchField = () => {
 
     // Refs
     const resultsListWrapperRef = useRef<HTMLDivElement>(null);
+    // Each keystroke starts a search, and they do not finish in order: the first
+    // one also waits for the search code and data to download. Only the newest
+    // may update the list, or typing "korg" can end on the results for "kor".
+    const latestSearchRef = useRef(0);
 
     const handleShowResultsList = async (event: React.ChangeEvent<HTMLInputElement>) => {
+        const searchId = ++latestSearchRef.current;
+        const { getSearchResults } = await loadSearch();
         const searchResults = await getSearchResults(event.target.value, lang);
+        if (searchId !== latestSearchRef.current) return;
         if (searchResults) {
             setShowResultsList(true);
             setResults(searchResults);
@@ -157,6 +170,7 @@ const SearchField = () => {
                     autoComplete="off"
                     id="search"
                     aria-label={lang === "en" ? "Search" : "Søk"}
+                    onFocus={() => void loadSearch()}
                     onChange={handleShowResultsList}
                     onKeyUp={handleSubmitSearch}
                     placeholder={lang === "en" ? "Search" : "Søk"}

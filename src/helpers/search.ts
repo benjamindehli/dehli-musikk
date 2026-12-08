@@ -17,9 +17,14 @@ type SearchableRelease = {
     thumbnailVersion?: string;
 };
 
+/*
+ * Posts, videos, products and the FAQ come from /data/<lang>/, one file per
+ * language, so their text fields hold the visitor's language only - hence
+ * Partial. Post and video titles keep both: the URL slugs are built from them.
+ */
 type SearchablePost = {
     title: Localized;
-    content: Localized;
+    content: Partial<Localized>;
     thumbnailFilename: string;
     thumbnailDescription: string;
     thumbnailVersion?: string;
@@ -29,7 +34,7 @@ type SearchableVideo = SearchablePost;
 
 type SearchableProduct = {
     title: string;
-    content: Localized;
+    content: Partial<Localized>;
     thumbnailVersion?: string;
 };
 
@@ -46,8 +51,8 @@ type SearchableEquipmentType = {
 };
 
 type SearchableFaq = {
-    question: Localized;
-    answer: Localized;
+    question: Partial<Localized>;
+    answer: Partial<Localized>;
     thumbnailVersion?: string;
 };
 
@@ -101,23 +106,33 @@ import { equipmentItemSlug, postSlug, productSlug, releaseSlug, videoSlug } from
 import { formatContentAsString } from "./contentText";
 import { osloDate } from "helpers/dateFormatter";
 
-// Get from /public/data
-const getJsonData = async (fileName: string) => {
-    try {
-        const response = await fetch(`/data/${fileName}.json`);
-        return await response.json();
-    } catch (error) {
-        console.error(`Error loading ${fileName} data:`, error);
-        return null;
-    }
-};
+/*
+ * The JSON the route handlers under src/app/data generate, fetched once per
+ * page session (the per-language files once per language: switching language
+ * is a client-side navigation that keeps this module).
+ *
+ * The cache holds the request rather than its result. Every keystroke starts a
+ * search, and caching only finished results meant each keystroke typed before
+ * the first download completed started its own: typing "mellotron" fetched six
+ * files ten times. A failed request is dropped from the cache so the next
+ * search tries again.
+ */
+const jsonRequests = new Map<string, Promise<unknown>>();
 
-let releases: SearchableRelease[] | null;
-let posts: SearchablePost[] | null;
-let videos: SearchableVideo[] | null;
-let products: SearchableProduct[] | null;
-let equipmentTypes: Record<string, SearchableEquipmentType> | null;
-let frequentlyAskedQuestions: SearchableFaq[] | null;
+const getJsonData = <T>(fileName: string): Promise<T | null> => {
+    let request = jsonRequests.get(fileName);
+    if (!request) {
+        request = fetch(`/data/${fileName}.json`)
+            .then((response) => response.json())
+            .catch((error) => {
+                console.error(`Error loading ${fileName} data:`, error);
+                jsonRequests.delete(fileName);
+                return null;
+            });
+        jsonRequests.set(fileName, request);
+    }
+    return request as Promise<T | null>;
+};
 
 const getLanguageSlug = (selectedLanguageKey: Lang) => {
     return selectedLanguageKey === "en" ? "en/" : "";
@@ -381,8 +396,8 @@ const getSearchPointsFromEquipmentItems = (
 };
 
 const getSearchPointsFromFrequentlyAskedQuestions = (faq: SearchableFaq, searchStringWords: string[], selectedLanguageKey: Lang): SearchResult => {
-    const question = faq.question[selectedLanguageKey];
-    const answer = faq.answer[selectedLanguageKey];
+    const question = faq.question[selectedLanguageKey] ?? "";
+    const answer = faq.answer[selectedLanguageKey] ?? "";
     const link = `/${getLanguageSlug(selectedLanguageKey)}frequently-asked-questions/`;
     const hash = convertToUrlFriendlyString(question);
     const linkTitle = question;
@@ -555,12 +570,15 @@ export const getSearchResults = async (
         return searchStringWord.length > 1;
     });
     if (searchString.length > 1) {
-        releases = releases || (await getJsonData("releases"));
-        posts = posts || (await getJsonData("posts"));
-        videos = videos || (await getJsonData("videos"));
-        products = products || (await getJsonData("products"));
-        equipmentTypes = equipmentTypes || (await getJsonData("equipment"));
-        frequentlyAskedQuestions = frequentlyAskedQuestions || (await getJsonData("frequentlyAskedQuestions"));
+        const lang = selectedLanguageKey;
+        const [releases, posts, videos, products, equipmentTypes, frequentlyAskedQuestions] = await Promise.all([
+            getJsonData<SearchableRelease[]>("releases"),
+            getJsonData<SearchablePost[]>(`${lang}/posts`),
+            getJsonData<SearchableVideo[]>(`${lang}/videos`),
+            getJsonData<SearchableProduct[]>(`${lang}/products`),
+            getJsonData<Record<string, SearchableEquipmentType>>("equipment"),
+            getJsonData<SearchableFaq[]>(`${lang}/frequentlyAskedQuestions`)
+        ]);
 
         const searchResultsFromReleases =
             searchCategory === "release" || searchCategory === "all"

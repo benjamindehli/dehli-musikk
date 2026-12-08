@@ -44,7 +44,10 @@ function SearchContent() {
             router.replace(`/${languageSlug}`);
             return;
         }
+        // Ignore a search that finishes after the query or category has changed
+        let superseded = false;
         getSearchResults(searchQuery, lang, searchCategory).then((results) => {
+            if (superseded) return;
             const sorted: SearchResultData[] = results || [];
             setSearchResults(sorted);
             if (searchCategory === "all") {
@@ -55,6 +58,9 @@ function SearchContent() {
                 setSearchResultsCount(counts);
             }
         });
+        return () => {
+            superseded = true;
+        };
     }, [searchQuery, lang, searchCategory, languageSlug, router]);
 
     const handleSearchCategoryChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
