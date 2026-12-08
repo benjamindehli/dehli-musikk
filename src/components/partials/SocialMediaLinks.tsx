@@ -1,7 +1,7 @@
 import type { Lang } from "lib/pageMetadata";
 
 // Dependencies
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import Icon from "components/template/Icon";
 import { faRss } from "@fortawesome/free-solid-svg-icons";
 import { faFacebookF, faGithub, faInstagram, faYoutube, faVimeoV, faSoundcloud, faTumblr, faXTwitter } from "@fortawesome/free-brands-svg-icons";
 
@@ -27,7 +27,7 @@ const SocialMediaLinks = ({ lang }: { lang: Lang }) => {
                 rel="noopener noreferrer"
                 className={style.facebook}
             >
-                <FontAwesomeIcon icon={faFacebookF} />
+                <Icon icon={faFacebookF} />
             </a>
             <a
                 href="https://www.instagram.com/benjamindehli/"
@@ -37,7 +37,7 @@ const SocialMediaLinks = ({ lang }: { lang: Lang }) => {
                 rel="noopener noreferrer"
                 className={style.instagram}
             >
-                <FontAwesomeIcon icon={faInstagram} />
+                <Icon icon={faInstagram} />
             </a>
             <a
                 href="https://youtube.com/@BenjaminDehli"
@@ -47,7 +47,7 @@ const SocialMediaLinks = ({ lang }: { lang: Lang }) => {
                 rel="noopener noreferrer"
                 className={style.youtube}
             >
-                <FontAwesomeIcon icon={faYoutube} />
+                <Icon icon={faYoutube} />
             </a>
             <a
                 href="https://vimeo.com/benjamindehli"
@@ -57,7 +57,7 @@ const SocialMediaLinks = ({ lang }: { lang: Lang }) => {
                 rel="noopener noreferrer"
                 className={style.vimeo}
             >
-                <FontAwesomeIcon icon={faVimeoV} />
+                <Icon icon={faVimeoV} />
             </a>
             <a
                 href="https://soundcloud.com/benjamin-dehli"
@@ -67,7 +67,7 @@ const SocialMediaLinks = ({ lang }: { lang: Lang }) => {
                 rel="noopener noreferrer"
                 className={style.soundcloud}
             >
-                <FontAwesomeIcon icon={faSoundcloud} />
+                <Icon icon={faSoundcloud} />
             </a>
             <a
                 href="https://benjamindehli.tumblr.com/"
@@ -77,7 +77,7 @@ const SocialMediaLinks = ({ lang }: { lang: Lang }) => {
                 rel="noopener noreferrer"
                 className={style.tumblr}
             >
-                <FontAwesomeIcon icon={faTumblr} />
+                <Icon icon={faTumblr} />
             </a>
             <a
                 href="https://twitter.com/BenjaminDehli"
@@ -87,7 +87,7 @@ const SocialMediaLinks = ({ lang }: { lang: Lang }) => {
                 rel="noopener noreferrer"
                 className={style.twitter}
             >
-                <FontAwesomeIcon icon={faXTwitter} />
+                <Icon icon={faXTwitter} />
             </a>
             <a
                 href="https://github.com/benjamindehli"
@@ -97,7 +97,7 @@ const SocialMediaLinks = ({ lang }: { lang: Lang }) => {
                 rel="noopener noreferrer"
                 className={style.github}
             >
-                <FontAwesomeIcon icon={faGithub} />
+                <Icon icon={faGithub} />
             </a>
             <a
                 href="https://store.dehlimusikk.no/"
@@ -127,7 +127,7 @@ const SocialMediaLinks = ({ lang }: { lang: Lang }) => {
                 rel="noopener noreferrer"
                 className={style.rss}
             >
-                <FontAwesomeIcon icon={faRss} />
+                <Icon icon={faRss} />
             </a>
         </div>
     );

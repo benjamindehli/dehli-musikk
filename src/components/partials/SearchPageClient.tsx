@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import Icon from "components/template/Icon";
 import { faSliders, faChevronDown } from "@fortawesome/free-solid-svg-icons";
 import Breadcrumbs from "components/partials/Breadcrumbs";
 import Container from "components/template/Container";
@@ -95,7 +95,7 @@ function SearchContent() {
                     {lang === "en" ? "Filter results by category" : "Filtrer resultat på kategori"}
                 </label>
                 <div className={style.selectListContainer}>
-                    <FontAwesomeIcon icon={faSliders} />
+                    <Icon icon={faSliders} />
                     <select id="searchCategory" name="searchCategory" value={searchCategory} onChange={handleSearchCategoryChange}>
                         {Object.keys(searchCategoryNames).map((categoryKey) => {
                             const category = searchCategoryNames[categoryKey];
@@ -109,7 +109,7 @@ function SearchContent() {
                             );
                         })}
                     </select>
-                    <FontAwesomeIcon icon={faChevronDown} />
+                    <Icon icon={faChevronDown} />
                 </div>
                 <div className={style.listContainer}>
                     <List compact={true}>

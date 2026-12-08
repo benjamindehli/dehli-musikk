@@ -1,0 +1,11 @@
+// The one rule the inline icons need (components/template/Icon). It is the base
+// .svg-inline--fa rule from @fortawesome/fontawesome-svg-core/styles.css, which
+// used to be imported whole: 1,074 lines for this and modifiers nothing here uses.
+.svg-inline--fa {
+    box-sizing: content-box;
+    display: inline-block;
+    height: 1em;
+    overflow: visible;
+    vertical-align: -0.125em;
+    width: 1.25em;
+}

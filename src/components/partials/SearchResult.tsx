@@ -2,7 +2,7 @@ import type { SearchResult as SearchResultData } from "helpers/search";
 
 // Dependencies
 import React from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import Icon from "components/template/Icon";
 import { faPhotoFilm, faFilm, faCartShopping, faMusic, faGuitar, faBullhorn, faSliders, faComments } from "@fortawesome/free-solid-svg-icons";
 
 // Components
@@ -60,7 +60,7 @@ const SearchResult = ({ searchResult }: { searchResult: SearchResultData }) => {
                     </div>
                     <div className={`${style.searchResultContentBadge} ${style[searchResult.type]}`}>
                         <span>
-                            <FontAwesomeIcon icon={itemTypeIcons[searchResult.type as keyof typeof itemTypeIcons]} /> {searchResult.label}
+                            <Icon icon={itemTypeIcons[searchResult.type as keyof typeof itemTypeIcons]} /> {searchResult.label}
                         </span>
                     </div>
                 </div>

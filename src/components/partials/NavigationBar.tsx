@@ -5,7 +5,7 @@ import type { Lang } from "lib/pageMetadata";
 import { useEffect, useRef, useState } from "react";
 import Link from "components/template/HoverPrefetchLink";
 import { usePathname } from "next/navigation";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import Icon from "components/template/Icon";
 import { faLanguage, faChevronDown, faMusic, faPhotoFilm, faFilm, faCartShopping, faGuitar, faComments } from "@fortawesome/free-solid-svg-icons";
 
 // Components
@@ -160,9 +160,9 @@ const NavigationBar = () => {
                     }
                 >
                     <span className={style.languageSelectorButton}>
-                        <FontAwesomeIcon icon={faLanguage} />
+                        <Icon icon={faLanguage} />
                         <span className={style.languageName}>{LANGUAGES[lang]?.name || ""}</span>
-                        <FontAwesomeIcon icon={faChevronDown} />
+                        <Icon icon={faChevronDown} />
                     </span>
                 </button>
                 <div ref={languageSelectorListWrapperRef} className={`${style.languageSelectorList} ${showLanguageSelectorList ? style.active : ""}`}>
@@ -222,7 +222,7 @@ const NavigationBar = () => {
                                 title={lang === "en" ? "Portfolio" : "Portefølje"}
                                 onClick={hideSidebar}
                             >
-                                <FontAwesomeIcon icon={faMusic} /> {lang === "en" ? "Portfolio" : "Portefølje"}
+                                <Icon icon={faMusic} /> {lang === "en" ? "Portfolio" : "Portefølje"}
                             </Link>
                         </li>
                         <li>
@@ -232,7 +232,7 @@ const NavigationBar = () => {
                                 title={lang === "en" ? "Posts" : "Innlegg"}
                                 onClick={hideSidebar}
                             >
-                                <FontAwesomeIcon icon={faPhotoFilm} /> {lang === "en" ? "Posts" : "Innlegg"}
+                                <Icon icon={faPhotoFilm} /> {lang === "en" ? "Posts" : "Innlegg"}
                             </Link>
                         </li>
                         <li>
@@ -242,7 +242,7 @@ const NavigationBar = () => {
                                 title={lang === "en" ? "Videos" : "Videoer"}
                                 onClick={hideSidebar}
                             >
-                                <FontAwesomeIcon icon={faFilm} /> {lang === "en" ? "Videos" : "Videoer"}
+                                <Icon icon={faFilm} /> {lang === "en" ? "Videos" : "Videoer"}
                             </Link>
                         </li>
                         <li>
@@ -252,7 +252,7 @@ const NavigationBar = () => {
                                 title={lang === "en" ? "Products" : "Produkter"}
                                 onClick={hideSidebar}
                             >
-                                <FontAwesomeIcon icon={faCartShopping} /> {lang === "en" ? "Products" : "Produkter"}
+                                <Icon icon={faCartShopping} /> {lang === "en" ? "Products" : "Produkter"}
                             </Link>
                         </li>
                         <li>
@@ -262,7 +262,7 @@ const NavigationBar = () => {
                                 title={lang === "en" ? "Equipment" : "Utstyr"}
                                 onClick={hideSidebar}
                             >
-                                <FontAwesomeIcon icon={faGuitar} /> {lang === "en" ? "Equipment" : "Utstyr"}
+                                <Icon icon={faGuitar} /> {lang === "en" ? "Equipment" : "Utstyr"}
                             </Link>
                         </li>
                         <li>
@@ -272,7 +272,7 @@ const NavigationBar = () => {
                                 title={lang === "en" ? "Frequently Asked Questions" : "Ofte stilte spørsmål"}
                                 onClick={hideSidebar}
                             >
-                                <FontAwesomeIcon icon={faComments} /> {lang === "en" ? "FAQ" : "FAQ"}
+                                <Icon icon={faComments} /> {lang === "en" ? "FAQ" : "FAQ"}
                             </Link>
                         </li>
                     </ul>

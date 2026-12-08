@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import Icon from "components/template/Icon";
 import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
 import style from "components/template/ExpansionPanel.module.scss";
 
@@ -46,7 +46,7 @@ const ExpansionPanel = ({ panelTitle, children, elementId }: { panelTitle: React
             <button id={id} className={style.expandButton} onClick={toggleExpand} aria-expanded={expanded} aria-controls={`${id}-content`}>
                 <h2 className={`${style.expansionPanelHeader} ${expanded ? style.expanded : ""}`}>
                     <span id={`${id}-title`}>{panelTitle}</span>
-                    <FontAwesomeIcon icon={faChevronDown} />
+                    <Icon icon={faChevronDown} />
                 </h2>
             </button>
 

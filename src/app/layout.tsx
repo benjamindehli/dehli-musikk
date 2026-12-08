@@ -1,11 +1,7 @@
 import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
-import { config } from "@fortawesome/fontawesome-svg-core";
-import "@fortawesome/fontawesome-svg-core/styles.css";
 import "style/styles.scss";
 import { WEBSITE_URL } from "lib/constants";
-
-config.autoAddCss = false;
 
 /*
  * No openGraph or twitter here. Next.js resolves those two by replacing the

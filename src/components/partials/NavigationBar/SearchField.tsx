@@ -7,7 +7,7 @@ import type { SearchResult } from "helpers/search";
 import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { searchPagePath } from "helpers/urlFormatter";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import Icon from "components/template/Icon";
 import {
     faMagnifyingGlass,
     faPhotoFilm,
@@ -133,7 +133,7 @@ const SearchField = () => {
                         <span className={style.resultsListItemText}>{result.text}</span>
                         <span className={`${style.resultsListItemTypeLabel} ${style[result.type]}`}>
                             <span>
-                                <FontAwesomeIcon icon={itemTypeIcons[result.type as keyof typeof itemTypeIcons]} /> {result.label}
+                                <Icon icon={itemTypeIcons[result.type as keyof typeof itemTypeIcons]} /> {result.label}
                             </span>
                         </span>
                     </Link>
@@ -148,7 +148,7 @@ const SearchField = () => {
     return (
         <React.Fragment>
             <div className={style.searchFieldContainer}>
-                <FontAwesomeIcon icon={faMagnifyingGlass} />
+                <Icon icon={faMagnifyingGlass} />
                 <label htmlFor="search" className={style.hidden}>
                     {lang === "en" ? "Search" : "Søk"}
                 </label>
