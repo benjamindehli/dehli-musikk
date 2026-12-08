@@ -16,9 +16,9 @@ import path from "node:path";
 // to be kept in step by hand, and one that drifted would check for files under
 // names the site never uses.
 import { convertToUrlFriendlyString as slug } from "../src/helpers/urlFormatter.ts";
+import { readJson } from "./lib.mjs";
 
 const ROOT = process.cwd();
-const readJson = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), "utf8"));
 
 const groups = [];
 

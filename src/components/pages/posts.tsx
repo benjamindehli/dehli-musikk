@@ -16,6 +16,7 @@ import { getLanguageSlug } from "lib/i18n";
 import { AUTHOR_URL, buildAlternates, socialMetadata, WEBSITE_URL, metaDescription, detailTitle, type Lang } from "lib/pageMetadata";
 import posts from "data/posts";
 import { shareImage } from "helpers/thumbnailUrls";
+import { itemListSnippet } from "helpers/richSnippetsGenerators";
 
 const translations = {
     no: {
@@ -74,14 +75,7 @@ export function PostsPage({ lang }: { lang: Lang }) {
             url: `${WEBSITE_URL}/${languageSlug}posts/${postId}/`
         };
     });
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "ItemList",
-        "@id": `${WEBSITE_URL}/posts/`,
-        name: t.listName,
-        numberOfItems: postItems.length,
-        itemListElement: postItems
-    };
+    const jsonLd = itemListSnippet("posts", t.listName, postItems);
 
     const breadcrumbs = [{ name: t.pageTitle, path: `/${languageSlug}posts/` }];
 

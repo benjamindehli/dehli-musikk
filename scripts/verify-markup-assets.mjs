@@ -21,6 +21,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { SITE_ORIGIN } from "./lib.mjs";
 
 const ROOT = process.cwd();
 
@@ -30,7 +31,6 @@ const ROOT = process.cwd();
  * which is the same mistake whether it lets a bad host through somewhere that
  * matters or, as here, only produces a confusing missing-file report.
  */
-const SITE_ORIGIN = "https://www.dehlimusikk.no";
 const SITE_HOSTNAME = "www.dehlimusikk.no";
 
 const directory = process.argv[2] || "out";

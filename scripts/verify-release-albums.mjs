@@ -20,9 +20,9 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { readJson } from "./lib.mjs";
 
 const ROOT = process.cwd();
-const readJson = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), "utf8"));
 
 const albums = readJson("src/data/linkedData/releaseAlbums.json");
 const releases = fs

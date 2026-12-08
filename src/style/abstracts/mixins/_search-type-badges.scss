@@ -1,0 +1,25 @@
+@use "../variables/colors";
+
+// The badge colour per search result type, shared by the search field's
+// dropdown and the search page. The keys are the result types in
+// helpers/search, which the components put on the badge as a class.
+$search-type-colors: (
+    release: colors.$blue-color,
+    post: colors.$primary-color,
+    video: colors.$yellow-color,
+    product: colors.$indigo-color,
+    instruments: colors.$orange-color,
+    effects: colors.$purple-color,
+    amplifiers: colors.$green-color,
+    faq: colors.$magenta-color
+);
+
+@mixin search-type-badges {
+    @each $type, $color in $search-type-colors {
+        &.#{$type} {
+            > span {
+                background-color: $color;
+            }
+        }
+    }
+}

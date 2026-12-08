@@ -3,7 +3,7 @@ import type { SearchResult as SearchResultData } from "helpers/search";
 // Dependencies
 import React from "react";
 import Icon from "components/template/Icon";
-import { faPhotoFilm, faFilm, faCartShopping, faMusic, faGuitar, faBullhorn, faSliders, faComments } from "@fortawesome/free-solid-svg-icons";
+import { searchTypeIcons } from "lib/searchTypeIcons";
 
 // Components
 import ListItemContent from "components/template/List/ListItem/ListItemContent";
@@ -25,17 +25,6 @@ const SearchResult = ({ searchResult }: { searchResult: SearchResultData }) => {
                 <img src={thumbnailPaths.jpg ? thumbnailPaths.jpg : thumbnailPaths.png} width="55" height="55" alt={alt} />
             </picture>
         );
-    };
-
-    const itemTypeIcons = {
-        post: faPhotoFilm,
-        video: faFilm,
-        product: faCartShopping,
-        release: faMusic,
-        instruments: faGuitar,
-        amplifiers: faBullhorn,
-        effects: faSliders,
-        faq: faComments
     };
 
     const link = {
@@ -60,7 +49,7 @@ const SearchResult = ({ searchResult }: { searchResult: SearchResultData }) => {
                     </div>
                     <div className={`${style.searchResultContentBadge} ${style[searchResult.type]}`}>
                         <span>
-                            <Icon icon={itemTypeIcons[searchResult.type as keyof typeof itemTypeIcons]} /> {searchResult.label}
+                            <Icon icon={searchTypeIcons[searchResult.type]} /> {searchResult.label}
                         </span>
                     </div>
                 </div>

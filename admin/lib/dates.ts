@@ -7,12 +7,8 @@
  */
 const TIME_ZONE = "Europe/Oslo";
 
-const dayFormat = new Intl.DateTimeFormat("sv-SE", { timeZone: TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" });
-
-/** "2026-10-18" for any moment on that day in Oslo. */
-export function toOsloDate(epochMs: number): string {
-    return dayFormat.format(epochMs);
-}
+/** "2026-10-18" for any moment on that day in Oslo: the site's own osloIsoDate. */
+export { osloIsoDate as toOsloDate } from "helpers/dateFormatter";
 
 const offsetFormat = new Intl.DateTimeFormat("en-US", { timeZone: TIME_ZONE, timeZoneName: "longOffset" });
 

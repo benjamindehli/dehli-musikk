@@ -1,5 +1,5 @@
+@use "../../style/abstracts/mixins/search-type-badges";
 @use "../../style/abstracts/variables/breakpoints";
-@use "../../style/abstracts/variables/colors";
 
 .searchResultContent {
     padding: 8px 0;
@@ -31,52 +31,6 @@
             }
         }
 
-        &.release {
-            > span {
-                background-color: colors.$blue-color;
-            }
-        }
-
-        &.post {
-            > span {
-                background-color: colors.$primary-color;
-            }
-        }
-
-        &.video {
-            > span {
-                background-color: colors.$yellow-color;
-            }
-        }
-
-        &.product {
-            > span {
-                background-color: colors.$indigo-color;
-            }
-        }
-
-        &.instruments {
-            > span {
-                background-color: colors.$orange-color;
-            }
-        }
-
-        &.effects {
-            > span {
-                background-color: colors.$purple-color;
-            }
-        }
-
-        &.amplifiers {
-            > span {
-                background-color: colors.$green-color;
-            }
-        }
-
-        &.faq {
-            > span {
-                background-color: colors.$magenta-color;
-            }
-        }
+        @include search-type-badges.search-type-badges;
     }
 }

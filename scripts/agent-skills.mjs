@@ -14,11 +14,11 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { SITE_ORIGIN } from "./lib.mjs";
 
 const ROOT = process.cwd();
 const SKILLS_DIR = path.join(ROOT, "public", ".well-known", "agent-skills");
 const INDEX_FILE = path.join(SKILLS_DIR, "index.json");
-const SITE_ORIGIN = "https://www.dehlimusikk.no";
 const SCHEMA = "https://schemas.agentskills.io/discovery/0.2.0/schema.json";
 
 const checkOnly = process.argv.includes("--check");

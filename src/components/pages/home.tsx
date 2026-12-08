@@ -3,13 +3,20 @@ import Link from "components/template/HoverPrefetchLink";
 import Button from "components/partials/Button";
 import Container from "components/template/Container";
 import IntroContent from "components/partials/IntroContent";
-import LatestPosts from "components/partials/LatestPosts";
-import LatestProducts from "components/partials/LatestProducts";
-import LatestReleases from "components/partials/LatestReleases";
-import LatestVideos from "components/partials/LatestVideos";
+import List from "components/template/List";
+import ListItem from "components/template/List/ListItem";
+import Post from "components/partials/Post";
+import Product from "components/partials/Product";
+import Release from "components/partials/Portfolio/Release";
+import Video from "components/partials/Video";
 import SocialMediaLinks from "components/partials/SocialMediaLinks";
 import { getLanguageSlug } from "lib/i18n";
 import { buildAlternates, socialMetadata, WEBSITE_URL, type Lang } from "lib/pageMetadata";
+import { productSlug } from "helpers/ids";
+import { latestPosts } from "data/posts";
+import { latestProducts } from "data/products";
+import { latestReleases } from "data/portfolio";
+import { latestVideos } from "data/videos";
 import style from "components/routes/Home.module.scss";
 
 const translations = {
@@ -132,7 +139,13 @@ export function HomePage({ lang }: { lang: Lang }) {
             <div className={style.mutedSection} style={{ minHeight: "650px" }}>
                 <Container>
                     <h2 className={style.sectionHeader}>{t.latestPosts}</h2>
-                    <LatestPosts lang={lang} languageSlug={languageSlug} />
+                    <List>
+                        {latestPosts.map((post) => (
+                            <ListItem key={post.id}>
+                                <Post post={post} lang={lang} languageSlug={languageSlug} />
+                            </ListItem>
+                        ))}
+                    </List>
                     <div className={style.callToActionButtonContainer}>
                         <Link href={`/${languageSlug}posts/`} title={t.seeAllPosts}>
                             <Button>{t.showAllPosts}</Button>
@@ -144,7 +157,13 @@ export function HomePage({ lang }: { lang: Lang }) {
             <div style={{ minHeight: "650px" }}>
                 <Container>
                     <h2 className={style.sectionHeader}>{t.latestReleases}</h2>
-                    <LatestReleases lang={lang} languageSlug={languageSlug} />
+                    <List>
+                        {latestReleases.map((release) => (
+                            <ListItem key={release.id}>
+                                <Release release={release} lang={lang} languageSlug={languageSlug} />
+                            </ListItem>
+                        ))}
+                    </List>
                     <div className={style.callToActionButtonContainer}>
                         <Link href={`/${languageSlug}portfolio/`} title={t.seeAllReleases}>
                             <Button>{t.showAllReleases}</Button>
@@ -156,7 +175,13 @@ export function HomePage({ lang }: { lang: Lang }) {
             <div className={style.mutedSection} style={{ minHeight: "650px" }}>
                 <Container>
                     <h2 className={style.sectionHeader}>{t.latestVideos}</h2>
-                    <LatestVideos lang={lang} languageSlug={languageSlug} />
+                    <List>
+                        {latestVideos.map((video) => (
+                            <ListItem key={video.id}>
+                                <Video video={video} lang={lang} languageSlug={languageSlug} />
+                            </ListItem>
+                        ))}
+                    </List>
                     <div className={style.callToActionButtonContainer}>
                         <Link href={`/${languageSlug}videos/`} title={t.seeAllVideos}>
                             <Button>{t.showAllVideos}</Button>
@@ -168,7 +193,13 @@ export function HomePage({ lang }: { lang: Lang }) {
             <div style={{ minHeight: "650px" }}>
                 <Container>
                     <h2 className={style.sectionHeader}>{t.latestProducts}</h2>
-                    <LatestProducts lang={lang} languageSlug={languageSlug} />
+                    <List>
+                        {latestProducts.map((product) => (
+                            <ListItem key={productSlug(product)}>
+                                <Product product={product} lang={lang} languageSlug={languageSlug} />
+                            </ListItem>
+                        ))}
+                    </List>
                     <div className={style.callToActionButtonContainer}>
                         <Link href={`/${languageSlug}products/`} title={t.seeAllProducts}>
                             <Button>{t.showAllProducts}</Button>

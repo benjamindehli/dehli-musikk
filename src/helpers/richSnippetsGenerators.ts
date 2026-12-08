@@ -262,3 +262,17 @@ export function generateProductSnippet(product: Product, languageSlug: string, s
     };
     return snippet;
 }
+
+/*
+ * The ItemList each list page (posts, videos, portfolio, products) carries. Its
+ * @id is the Norwegian list URL in both languages, like every other @id here;
+ * the items differ per page and are built there.
+ */
+export const itemListSnippet = (section: string, name: string, items: unknown[]) => ({
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "@id": `${WEBSITE_URL}/${section}/`,
+    name,
+    numberOfItems: items.length,
+    itemListElement: items
+});

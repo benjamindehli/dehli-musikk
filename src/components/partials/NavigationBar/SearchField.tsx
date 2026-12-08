@@ -8,17 +8,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { searchPagePath } from "helpers/urlFormatter";
 import Icon from "components/template/Icon";
-import {
-    faMagnifyingGlass,
-    faPhotoFilm,
-    faFilm,
-    faCartShopping,
-    faMusic,
-    faGuitar,
-    faBullhorn,
-    faSliders,
-    faComments
-} from "@fortawesome/free-solid-svg-icons";
+import { searchTypeIcons } from "lib/searchTypeIcons";
+import { faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
 import Link from "components/template/HoverPrefetchLink";
 
 // Lib
@@ -123,17 +114,6 @@ const SearchField = () => {
         );
     };
 
-    const itemTypeIcons = {
-        post: faPhotoFilm,
-        video: faFilm,
-        product: faCartShopping,
-        release: faMusic,
-        instruments: faGuitar,
-        amplifiers: faBullhorn,
-        effects: faSliders,
-        faq: faComments
-    };
-
     const renderResultsList = (results: SearchResult[] | undefined, lang: Lang) => {
         if (results && results.length) {
             const resultsElements = results.map((result: SearchResult, resultKey: number) => {
@@ -146,7 +126,7 @@ const SearchField = () => {
                         <span className={style.resultsListItemText}>{result.text}</span>
                         <span className={`${style.resultsListItemTypeLabel} ${style[result.type]}`}>
                             <span>
-                                <Icon icon={itemTypeIcons[result.type as keyof typeof itemTypeIcons]} /> {result.label}
+                                <Icon icon={searchTypeIcons[result.type]} /> {result.label}
                             </span>
                         </span>
                     </Link>

@@ -1,3 +1,4 @@
+import { osloDate } from "helpers/dateFormatter";
 /*
  * The thumbnail sets the site serves, per section: where they live under
  * public/, and every size as width x height. Measured from the files already
@@ -84,8 +85,10 @@ export function defaultImageMarks(
     existing: { creditYear?: number },
     item: { copyright?: boolean; timestamp?: number | string } = {}
 ): ImageMarks {
-    const itemYear = item.timestamp === undefined ? undefined : new Date(item.timestamp).getFullYear();
-    const year = existing.creditYear ?? itemYear ?? new Date().getFullYear();
+    // The year of the Oslo day, as everywhere else: a 1 January item is stored at
+    // Oslo midnight, which is still the previous year in the UTC the container runs in.
+    const itemYear = item.timestamp === undefined ? undefined : osloDate(new Date(item.timestamp)).year;
+    const year = existing.creditYear ?? itemYear ?? osloDate(new Date()).year;
     const equipment = section === "instruments" || section === "effects" || section === "amplifiers";
     const owned = equipment || section === "products" || Boolean(item.copyright) || existing.creditYear !== undefined;
     return { watermark: equipment || (section === "posts" && Boolean(item.copyright)), credit: owned, year };

@@ -196,8 +196,6 @@ const truncate = (text: string, maxLength = 160): string => {
     return `${flattened.slice(0, maxLength).replace(/[,;:\s]+\S*$/, "")}…`;
 };
 
-const isoDate = (timestamp: number) => osloIsoDate(timestamp);
-
 /*
  * Products and releases carry one title across both languages, so their slugs
  * match. Posts and videos are titled per language and slugged from that title,
@@ -213,21 +211,21 @@ const renderProductLine = (product: Product, lang: Lang, slug: string) => {
 const renderPostLine = (post: Post, lang: Lang, slug: string) => {
     const postId = postSlug(post, lang);
     const description = post.content[lang] ? truncate(formatContentAsString(post.content[lang]), 120) : "";
-    return `- [${post.title[lang]}](${websiteUrl}/${slug}posts/${postId}/) (${isoDate(post.timestamp)}): ${description}`;
+    return `- [${post.title[lang]}](${websiteUrl}/${slug}posts/${postId}/) (${osloIsoDate(post.timestamp)}): ${description}`;
 };
 
 const renderReleaseLine = (release: Release, lang: Lang, slug: string) => {
     const releaseId = releaseSlug(release);
     const genre = release.genre ? `${release.genre}, ` : "";
     const by = lang === "en" ? "by" : "av";
-    return `- [${release.title} ${by} ${release.artistName}](${websiteUrl}/${slug}portfolio/${releaseId}/) (${genre}${isoDate(release.releaseDate)})`;
+    return `- [${release.title} ${by} ${release.artistName}](${websiteUrl}/${slug}portfolio/${releaseId}/) (${genre}${osloIsoDate(release.releaseDate)})`;
 };
 
 const renderVideoLine = (video: Video, lang: Lang, slug: string) => {
     const videoId = videoSlug(video, lang);
     const description = video.content[lang] ? truncate(formatContentAsString(video.content[lang]), 120) : "";
     // The /video/ URL is the canonical one: the bare video page canonicalises to it
-    return `- [${video.title[lang]}](${websiteUrl}/${slug}videos/${videoId}/video/) (${isoDate(video.timestamp)}): ${description}`;
+    return `- [${video.title[lang]}](${websiteUrl}/${slug}videos/${videoId}/video/) (${osloIsoDate(video.timestamp)}): ${description}`;
 };
 
 export function getLlmsTxt({ posts, products, releases, videos, lang }: LlmsTxtInput) {
@@ -344,7 +342,7 @@ const renderFullPost = (post: Post, lang: Lang, slug: string) => {
     return renderFullEntry(
         post.title[lang],
         `${websiteUrl}/${slug}posts/${postId}/`,
-        `${copy[lang].published}: ${isoDate(post.timestamp)}`,
+        `${copy[lang].published}: ${osloIsoDate(post.timestamp)}`,
         post.content?.[lang] ? formatContentAsString(post.content[lang]) : ""
     );
 };
@@ -352,7 +350,7 @@ const renderFullPost = (post: Post, lang: Lang, slug: string) => {
 const renderFullVideo = (video: Video, lang: Lang, slug: string) => {
     const t = copy[lang];
     const videoId = videoSlug(video, lang);
-    const meta = [`${t.published}: ${isoDate(video.timestamp)}`, `${t.watch}: https://www.youtube.com/watch?v=${video.youTubeId}`].join("\n");
+    const meta = [`${t.published}: ${osloIsoDate(video.timestamp)}`, `${t.watch}: https://www.youtube.com/watch?v=${video.youTubeId}`].join("\n");
     return renderFullEntry(
         video.title[lang],
         `${websiteUrl}/${slug}videos/${videoId}/video/`,
@@ -368,7 +366,7 @@ const renderFullRelease = (release: Release, lang: Lang, slug: string) => {
     const meta = [
         `${t.artist}: ${release.artistName}`,
         release.genre ? `${t.genre}: ${release.genre}` : null,
-        release.releaseDate ? `${t.released}: ${isoDate(release.releaseDate)}` : null,
+        release.releaseDate ? `${t.released}: ${osloIsoDate(release.releaseDate)}` : null,
         release.isrcCode ? `ISRC: ${release.isrcCode}` : null,
         release.links?.spotify ? `${t.listen}: ${release.links.spotify}` : null
     ]

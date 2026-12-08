@@ -23,9 +23,9 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { SITE_ORIGIN } from "./lib.mjs";
 
 const ROOT = process.cwd();
-const SITE_ORIGIN = "https://www.dehlimusikk.no";
 const SITE_HOST = "www.dehlimusikk.no";
 const ENDPOINT = "https://api.indexnow.org/indexnow";
 

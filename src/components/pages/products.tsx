@@ -11,7 +11,7 @@ import { convertToUrlFriendlyString } from "helpers/urlFormatter";
 import { productSlug } from "helpers/ids";
 import { getPrettyDate } from "helpers/dateFormatter";
 import { formatContentAsString } from "helpers/contentFormatter";
-import { generateProductSnippet } from "helpers/richSnippetsGenerators";
+import { generateProductSnippet, itemListSnippet } from "helpers/richSnippetsGenerators";
 import { BACKDROP_LIST_ITEM_LIMIT } from "lib/constants";
 import { getLanguageSlug } from "lib/i18n";
 import { buildAlternates, socialMetadata, WEBSITE_URL, metaDescription, detailTitle, type Lang } from "lib/pageMetadata";
@@ -68,14 +68,7 @@ export function ProductsPage({ lang }: { lang: Lang }) {
         position: index + 1,
         item: generateProductSnippet(product, languageSlug, lang)
     }));
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "ItemList",
-        "@id": `${WEBSITE_URL}/products/`,
-        name: t.listName,
-        numberOfItems: productItems.length,
-        itemListElement: productItems
-    };
+    const jsonLd = itemListSnippet("products", t.listName, productItems);
 
     const breadcrumbs = [{ name: t.pageTitle, path: `/${languageSlug}products/` }];
 

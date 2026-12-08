@@ -15,6 +15,7 @@ import { buildAlternates, socialMetadata, WEBSITE_URL, detailTitle, metaDescript
 import releases from "data/portfolio";
 import { shareImage } from "helpers/thumbnailUrls";
 import { osloDate } from "helpers/dateFormatter";
+import { itemListSnippet } from "helpers/richSnippetsGenerators";
 
 const translations = {
     no: {
@@ -76,14 +77,7 @@ export function PortfolioPage({ lang }: { lang: Lang }) {
             url: `${WEBSITE_URL}/${languageSlug}portfolio/${releaseId}/`
         };
     });
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "ItemList",
-        "@id": `${WEBSITE_URL}/portfolio/`,
-        name: t.listName,
-        numberOfItems: releaseItems.length,
-        itemListElement: releaseItems
-    };
+    const jsonLd = itemListSnippet("portfolio", t.listName, releaseItems);
 
     const breadcrumbs = [{ name: t.pageTitle, path: `/${languageSlug}portfolio/` }];
 

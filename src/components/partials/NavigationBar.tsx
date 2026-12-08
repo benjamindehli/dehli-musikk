@@ -6,7 +6,9 @@ import { useEffect, useRef, useState } from "react";
 import Link from "components/template/HoverPrefetchLink";
 import { usePathname } from "next/navigation";
 import Icon from "components/template/Icon";
+import { sectionLinks } from "lib/sectionLinks";
 import { faLanguage, faChevronDown, faMusic, faPhotoFilm, faFilm, faCartShopping, faGuitar, faComments } from "@fortawesome/free-solid-svg-icons";
+import type { IconDefinition } from "@fortawesome/free-solid-svg-icons";
 
 // Components
 import SearchField from "components/partials/NavigationBar/SearchField";
@@ -18,6 +20,16 @@ import { LANGUAGES } from "lib/i18n";
 
 // Stylesheets
 import style from "components/partials/NavigationBar.module.scss";
+
+// The icon beside each section in the sidebar, keyed by sectionLinks path
+const sectionIcons: Record<string, IconDefinition> = {
+    "portfolio/": faMusic,
+    "posts/": faPhotoFilm,
+    "videos/": faFilm,
+    "products/": faCartShopping,
+    "equipment/": faGuitar,
+    "frequently-asked-questions/": faComments
+};
 
 const NavigationBar = () => {
     const { lang, languageSlug } = useLang();
@@ -215,66 +227,18 @@ const NavigationBar = () => {
                         </Link>
                     </div>
                     <ul className={style.sidebarLinks}>
-                        <li>
-                            <Link
-                                href={`/${languageSlug}portfolio/`}
-                                className={isNavActive("portfolio") ? style.activeLink : undefined}
-                                title={lang === "en" ? "Portfolio" : "Portefølje"}
-                                onClick={hideSidebar}
-                            >
-                                <Icon icon={faMusic} /> {lang === "en" ? "Portfolio" : "Portefølje"}
-                            </Link>
-                        </li>
-                        <li>
-                            <Link
-                                href={`/${languageSlug}posts/`}
-                                className={isNavActive("posts") ? style.activeLink : undefined}
-                                title={lang === "en" ? "Posts" : "Innlegg"}
-                                onClick={hideSidebar}
-                            >
-                                <Icon icon={faPhotoFilm} /> {lang === "en" ? "Posts" : "Innlegg"}
-                            </Link>
-                        </li>
-                        <li>
-                            <Link
-                                href={`/${languageSlug}videos/`}
-                                className={isNavActive("videos") ? style.activeLink : undefined}
-                                title={lang === "en" ? "Videos" : "Videoer"}
-                                onClick={hideSidebar}
-                            >
-                                <Icon icon={faFilm} /> {lang === "en" ? "Videos" : "Videoer"}
-                            </Link>
-                        </li>
-                        <li>
-                            <Link
-                                href={`/${languageSlug}products/`}
-                                className={isNavActive("products") ? style.activeLink : undefined}
-                                title={lang === "en" ? "Products" : "Produkter"}
-                                onClick={hideSidebar}
-                            >
-                                <Icon icon={faCartShopping} /> {lang === "en" ? "Products" : "Produkter"}
-                            </Link>
-                        </li>
-                        <li>
-                            <Link
-                                href={`/${languageSlug}equipment/`}
-                                className={isNavActive("equipment") ? style.activeLink : undefined}
-                                title={lang === "en" ? "Equipment" : "Utstyr"}
-                                onClick={hideSidebar}
-                            >
-                                <Icon icon={faGuitar} /> {lang === "en" ? "Equipment" : "Utstyr"}
-                            </Link>
-                        </li>
-                        <li>
-                            <Link
-                                href={`/${languageSlug}frequently-asked-questions/`}
-                                className={isNavActive("frequently-asked-questions") ? style.activeLink : undefined}
-                                title={lang === "en" ? "Frequently Asked Questions" : "Ofte stilte spørsmål"}
-                                onClick={hideSidebar}
-                            >
-                                <Icon icon={faComments} /> {lang === "en" ? "FAQ" : "FAQ"}
-                            </Link>
-                        </li>
+                        {sectionLinks.map((section) => (
+                            <li key={section.path}>
+                                <Link
+                                    href={`/${languageSlug}${section.path}`}
+                                    className={isNavActive(section.path.replace(/\/$/, "")) ? style.activeLink : undefined}
+                                    title={section.label[lang]}
+                                    onClick={hideSidebar}
+                                >
+                                    <Icon icon={sectionIcons[section.path]} /> {(section.shortLabel ?? section.label)[lang]}
+                                </Link>
+                            </li>
+                        ))}
                     </ul>
                 </nav>
             </aside>

@@ -16,6 +16,7 @@ import { getLanguageSlug } from "lib/i18n";
 import { buildAlternates, socialMetadata, WEBSITE_URL, metaDescription, detailTitle, type Lang } from "lib/pageMetadata";
 import videos from "data/videos";
 import { shareImage } from "helpers/thumbnailUrls";
+import { itemListSnippet } from "helpers/richSnippetsGenerators";
 
 const translations = {
     no: {
@@ -81,14 +82,7 @@ export function VideosPage({ lang }: { lang: Lang }) {
         name: video.title[lang],
         url: `${WEBSITE_URL}/${languageSlug}videos/${videoSlug(video, lang)}/video/`
     }));
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "ItemList",
-        "@id": `${WEBSITE_URL}/videos/`,
-        name: t.listName,
-        numberOfItems: videoItems.length,
-        itemListElement: videoItems
-    };
+    const jsonLd = itemListSnippet("videos", t.listName, videoItems);
 
     const breadcrumbs = [{ name: t.pageTitle, path: `/${languageSlug}videos/` }];
 

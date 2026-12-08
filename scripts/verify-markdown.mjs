@@ -19,9 +19,9 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { SITE_ORIGIN } from "./lib.mjs";
 
 const ROOT = process.cwd();
-const SITE_ORIGIN = "https://www.dehlimusikk.no";
 
 const directory = process.argv[2] || "out";
 const EXPORT_DIR = path.resolve(ROOT, directory);

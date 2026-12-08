@@ -238,8 +238,6 @@ const translations: Record<Lang, Translations> = {
 
 /* --- formatting primitives ------------------------------------------------ */
 
-const isoDate = (timestamp: number) => osloIsoDate(timestamp);
-
 const truncate = (text: string | null | undefined, maxLength = 200): string => {
     if (!text) return "";
     const flattened = text.replace(/\s+/g, " ").trim();
@@ -315,8 +313,8 @@ function markdownDocument({ lang, type, title, description, paths, published, mo
             language: lang,
             translation: urls[otherLang(lang)],
             type,
-            published: published ? isoDate(published) : null,
-            modified: modified ? isoDate(modified) : null
+            published: published ? osloIsoDate(published) : null,
+            modified: modified ? osloIsoDate(modified) : null
         }),
         "",
         `# ${title}`,
@@ -360,17 +358,17 @@ const videoPaths = (video: Video, theater: boolean) => {
 /* --- list item lines ------------------------------------------------------ */
 
 const productLine = (product: Product, lang: Lang) =>
-    `- [${product.title}](${absoluteUrl(lang, `products/${productSlug(product)}/`)}) (${isoDate(product.timestamp)}): ${truncate(formatContentAsString(product.content[lang]), 160)}`;
+    `- [${product.title}](${absoluteUrl(lang, `products/${productSlug(product)}/`)}) (${osloIsoDate(product.timestamp)}): ${truncate(formatContentAsString(product.content[lang]), 160)}`;
 
 const postLine = (post: Post, lang: Lang) =>
-    `- [${post.title[lang]}](${absoluteUrl(lang, `posts/${postSlug(post, lang)}/`)}) (${isoDate(post.timestamp)}): ${truncate(formatContentAsString(post.content[lang]), 160)}`;
+    `- [${post.title[lang]}](${absoluteUrl(lang, `posts/${postSlug(post, lang)}/`)}) (${osloIsoDate(post.timestamp)}): ${truncate(formatContentAsString(post.content[lang]), 160)}`;
 
 const videoLine = (video: Video, lang: Lang) =>
-    `- [${video.title[lang]}](${absoluteUrl(lang, `videos/${videoSlug(video, lang)}/video/`)}) (${isoDate(video.timestamp)}): ${truncate(formatContentAsString(video.content[lang]), 160)}`;
+    `- [${video.title[lang]}](${absoluteUrl(lang, `videos/${videoSlug(video, lang)}/video/`)}) (${osloIsoDate(video.timestamp)}): ${truncate(formatContentAsString(video.content[lang]), 160)}`;
 
 const releaseLine = (release: Release, lang: Lang) => {
     const genre = release.genre ? `${release.genre}, ` : "";
-    return `- [${release.title} ${translations[lang].byConnector} ${release.artistName}](${absoluteUrl(lang, `portfolio/${releaseSlug(release)}/`)}) (${genre}${isoDate(release.releaseDate)})`;
+    return `- [${release.title} ${translations[lang].byConnector} ${release.artistName}](${absoluteUrl(lang, `portfolio/${releaseSlug(release)}/`)}) (${genre}${osloIsoDate(release.releaseDate)})`;
 };
 
 const equipmentItemLine = (item: EquipmentItemData, equipmentType: string, lang: Lang) => {
@@ -462,7 +460,7 @@ export function getProductMarkdown(lang: Lang, id: string) {
             `![${product.thumbnailDescription}](${WEBSITE_URL}${thumbnailUrl("/data/products/web", id, 540, "jpg")})`,
             "",
             ...metaList([
-                [t.published, isoDate(product.timestamp)],
+                [t.published, osloIsoDate(product.timestamp)],
                 [t.price, price],
                 [t.productType, product.productType?.length ? product.productType.join(" > ") : null],
                 [t.formats, formatProductFormats(product) ?? null],
@@ -512,7 +510,7 @@ export function getPostMarkdown(lang: Lang, id: string) {
         body: [
             `![${post.thumbnailDescription}](${WEBSITE_URL}${thumbnailUrl("/data/posts/web", post.thumbnailFilename, 540, "jpg")})`,
             "",
-            ...metaList([[t.published, isoDate(post.timestamp)]]),
+            ...metaList([[t.published, osloIsoDate(post.timestamp)]]),
             contentToMarkdown(post.content[lang], lang),
             "",
             // Stands on its own rather than sitting under a "Read more" label,
@@ -565,7 +563,7 @@ export function getVideoMarkdown(lang: Lang, id: string, { theater = false }: { 
             `![${video.thumbnailDescription}](${WEBSITE_URL}${thumbnailUrl("/data/videos/web", video.thumbnailFilename, 540, "jpg")})`,
             "",
             ...metaList([
-                [t.published, isoDate(video.timestamp)],
+                [t.published, osloIsoDate(video.timestamp)],
                 [t.duration, video.duration],
                 [t.watch, `https://www.youtube.com/watch?v=${video.youTubeId}`]
             ]),
@@ -615,7 +613,7 @@ export function getReleaseMarkdown(lang: Lang, id: string) {
             ...metaList([
                 [t.artist, release.artistName],
                 [t.genre, release.genre],
-                [t.released, release.releaseDate ? isoDate(release.releaseDate) : null],
+                [t.released, release.releaseDate ? osloIsoDate(release.releaseDate) : null],
                 ["ISRC", release.isrcCode]
             ]),
             ...section(t.listen, listenLinks)
