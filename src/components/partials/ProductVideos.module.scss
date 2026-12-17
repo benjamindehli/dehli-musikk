@@ -1,0 +1,4 @@
+/* Same rhythm as the gallery below: 16px between items of one kind. */
+.videos > * + * {
+    margin-top: 16px;
+}

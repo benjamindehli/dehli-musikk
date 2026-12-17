@@ -81,6 +81,7 @@ const ListItemVideo = ({
     youTubeId,
     startOffset,
     image,
+    lazyPoster = false,
     lang = "no"
 }: {
     videoTitle: string;
@@ -90,6 +91,10 @@ const ListItemVideo = ({
      * passes it straight through. */
     startOffset?: number | null;
     image?: ResponsiveImage;
+    /* For a poster below the first screen, such as a product's second demo.
+     * React preloads every eager image, so without this it would compete with
+     * the first poster and the page's main image. */
+    lazyPoster?: boolean;
     lang?: Lang;
 }) => {
     const [isPlayerRequested, setIsPlayerRequested] = useState(false);
@@ -150,7 +155,8 @@ const ListItemVideo = ({
                     sizes={sizes}
                     width="945"
                     height="532"
-                    fetchPriority="high"
+                    loading={lazyPoster ? "lazy" : undefined}
+                    fetchPriority={lazyPoster ? "low" : "high"}
                     alt={thumbnailDescription}
                 />
             </picture>

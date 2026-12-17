@@ -6,7 +6,7 @@ import path from "node:path";
 import { promisify } from "node:util";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import type { ContentLink, Localized, Product, ProductEquipmentLink, ProductEquipmentRelation } from "types/content";
+import type { ContentLink, Localized, Product, ProductEquipmentLink, ProductEquipmentRelation, ProductVideo } from "types/content";
 import { convertToUrlFriendlyString } from "helpers/urlFormatter";
 import { productSlug } from "helpers/ids";
 import { readDataFile, REPO_ROOT, writeDataFile } from "@admin/lib/dataFiles";
@@ -43,7 +43,7 @@ const FIELD_ORDER: (keyof Product)[] = [
     "mainImage",
     "additionalImages",
     "additionalImageDescriptions",
-    "video",
+    "videos",
     "lastmod"
 ];
 
@@ -71,17 +71,28 @@ function readContentLink(form: FormData, base: string, label: string, required: 
     return { url, text: linkText };
 }
 
-function readVideo(form: FormData, problems: Problems): Product["video"] {
-    const contentUrl = text(form, "videoUrl");
-    const name = localized(form, "videoName");
-    const description = localized(form, "videoDescription");
-    const uploadDate = text(form, "videoUploadDate");
-    if (!contentUrl && !name.no && !name.en && !description.no && !description.en && !uploadDate) return undefined;
-    if (!isAbsoluteUrl(contentUrl)) problems.add("The demo video needs its YouTube address.");
-    if (!name.no || !name.en || !description.no || !description.en) problems.add("The demo video needs a name and description in both languages.");
-    if (fromOsloDate(uploadDate) === null) problems.add("The demo video needs its upload date.");
-    // Keys as the data has them: name, description, uploadDate, contentUrl.
-    return { name: { en: name.en, no: name.no }, description: { en: description.en, no: description.no }, uploadDate, contentUrl };
+/** The demo video rows, in form order. A row left entirely empty is dropped. */
+function readVideos(form: FormData, problems: Problems): ProductVideo[] {
+    const urls = texts(form, "videoUrl");
+    const dates = texts(form, "videoUploadDate");
+    const namesNo = texts(form, "videoNameNo");
+    const namesEn = texts(form, "videoNameEn");
+    const descriptionsNo = texts(form, "videoDescriptionNo");
+    const descriptionsEn = texts(form, "videoDescriptionEn");
+    const result: ProductVideo[] = [];
+    urls.forEach((contentUrl, i) => {
+        const uploadDate = dates[i] ?? "";
+        const name = { no: namesNo[i] ?? "", en: namesEn[i] ?? "" };
+        const description = { no: descriptionsNo[i] ?? "", en: descriptionsEn[i] ?? "" };
+        if (!contentUrl && !name.no && !name.en && !description.no && !description.en && !uploadDate) return;
+        const label = `Demo video ${i + 1}`;
+        if (!isAbsoluteUrl(contentUrl)) problems.add(`${label} needs its YouTube address.`);
+        if (!name.no || !name.en || !description.no || !description.en) problems.add(`${label} needs a name and description in both languages.`);
+        if (fromOsloDate(uploadDate) === null) problems.add(`${label} needs its upload date.`);
+        // Keys as the data has them: name, description, uploadDate, contentUrl.
+        result.push({ name: { en: name.en, no: name.no }, description: { en: description.en, no: description.no }, uploadDate, contentUrl });
+    });
+    return result;
 }
 
 function readGallery(form: FormData, problems: Problems) {
@@ -165,7 +176,7 @@ export async function saveProduct(originalSlug: string | null, _previous: FormSt
     const license = text(form, "license");
     if (license && !isAbsoluteUrl(license)) problems.add("License must be the address of the licence text.");
 
-    const video = readVideo(form, problems);
+    const videos = readVideos(form, problems);
     const gallery = readGallery(form, problems);
 
     const equipmentIds = texts(form, "equipmentId");
@@ -210,7 +221,7 @@ export async function saveProduct(originalSlug: string | null, _previous: FormSt
         mainImage: existing?.mainImage ?? `${slug}.jpg`,
         additionalImages: gallery.files.length ? gallery.files : undefined,
         additionalImageDescriptions: gallery.files.length ? gallery.descriptions : undefined,
-        video,
+        videos: videos.length ? videos : undefined,
         lastmod
     });
 

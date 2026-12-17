@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState, useState, type FormEvent } from "react";
+import { startTransition, useActionState, useState, type ChangeEvent, type FormEvent } from "react";
 import type { ProductEquipmentRelation } from "types/content";
 import { IDLE } from "@admin/lib/forms";
 import FormStatus from "@admin/components/FormStatus";
@@ -9,6 +9,9 @@ import { saveProduct } from "../actions";
 type GalleryRow = { file: string; preview: string | null; captionNo: string; captionEn: string };
 type FormatRow = { name: string; operatingSystem: string };
 type EquipmentRow = { equipmentId: string; relation: ProductEquipmentRelation };
+type VideoRow = { url: string; uploadDate: string; nameNo: string; nameEn: string; descriptionNo: string; descriptionEn: string };
+
+const EMPTY_VIDEO: VideoRow = { url: "", uploadDate: "", nameNo: "", nameEn: "", descriptionNo: "", descriptionEn: "" };
 
 export type EquipmentChoice = { id: string; label: string; type: string };
 
@@ -36,12 +39,7 @@ export type ProductFormValues = {
     softwareVersion: string;
     fileSize: string;
     gallery: GalleryRow[];
-    videoUrl: string;
-    videoUploadDate: string;
-    videoNameNo: string;
-    videoNameEn: string;
-    videoDescriptionNo: string;
-    videoDescriptionEn: string;
+    videos: VideoRow[];
     equipment: EquipmentRow[];
 };
 
@@ -77,6 +75,7 @@ export default function ProductForm({
     const [formats, setFormats] = useState<FormatRow[]>(initial.formats);
     const [gallery, setGallery] = useState<GalleryRow[]>(initial.gallery);
     const [links, setLinks] = useState<EquipmentRow[]>(initial.equipment);
+    const [videos, setVideos] = useState<VideoRow[]>(initial.videos);
     const isNew = initial.slug === null;
     // The product's own types first, in its order, so saving does not reorder them.
     const typeChoices = [...initial.productType, ...productTypes.filter((type) => !initial.productType.includes(type))];
@@ -264,36 +263,86 @@ export default function ProductForm({
             </fieldset>
 
             <fieldset>
-                <legend>Demo video (optional)</legend>
-                <div className="admin-row">
-                    <label>
-                        YouTube address
-                        <input type="url" name="videoUrl" defaultValue={initial.videoUrl} placeholder="https://www.youtube.com/watch?v=" />
-                    </label>
-                    <label className="admin-narrow">
-                        Uploaded
-                        <input type="date" name="videoUploadDate" defaultValue={initial.videoUploadDate} />
-                    </label>
-                </div>
-                <div className="admin-row">
-                    <label>
-                        Norwegian name
-                        <input name="videoNameNo" defaultValue={initial.videoNameNo} />
-                    </label>
-                    <label>
-                        English name
-                        <input name="videoNameEn" defaultValue={initial.videoNameEn} />
-                    </label>
-                </div>
-                <div className="admin-row">
-                    <label>
-                        Norwegian description
-                        <input name="videoDescriptionNo" defaultValue={initial.videoDescriptionNo} />
-                    </label>
-                    <label>
-                        English description
-                        <input name="videoDescriptionEn" defaultValue={initial.videoDescriptionEn} />
-                    </label>
+                <legend>Demo videos ({videos.length})</legend>
+                <p className="admin-hint">
+                    Shown on the product page in this order. The first one uses the product photo as its poster; later ones use their own thumbnail
+                    from the video collection when they are in it.
+                </p>
+                {videos.map((video, index) => {
+                    const update = (field: keyof VideoRow) => (event: ChangeEvent<HTMLInputElement>) =>
+                        setVideos((rows) => rows.map((row, i) => (i === index ? { ...row, [field]: event.target.value } : row)));
+                    return (
+                        <div className="admin-video" key={index}>
+                            <div className="admin-row">
+                                <label>
+                                    YouTube address
+                                    <input
+                                        type="url"
+                                        name="videoUrl"
+                                        value={video.url}
+                                        onChange={update("url")}
+                                        placeholder="https://www.youtube.com/watch?v="
+                                    />
+                                </label>
+                                <label className="admin-narrow">
+                                    Uploaded
+                                    <input type="date" name="videoUploadDate" value={video.uploadDate} onChange={update("uploadDate")} />
+                                </label>
+                            </div>
+                            <div className="admin-row">
+                                <label>
+                                    Norwegian name
+                                    <input name="videoNameNo" value={video.nameNo} onChange={update("nameNo")} />
+                                </label>
+                                <label>
+                                    English name
+                                    <input name="videoNameEn" value={video.nameEn} onChange={update("nameEn")} />
+                                </label>
+                            </div>
+                            <div className="admin-row">
+                                <label>
+                                    Norwegian description
+                                    <input name="videoDescriptionNo" value={video.descriptionNo} onChange={update("descriptionNo")} />
+                                </label>
+                                <label>
+                                    English description
+                                    <input name="videoDescriptionEn" value={video.descriptionEn} onChange={update("descriptionEn")} />
+                                </label>
+                            </div>
+                            <div className="admin-row">
+                                <button
+                                    type="button"
+                                    className="admin-button"
+                                    disabled={index === 0}
+                                    onClick={() => setVideos((rows) => move(rows, index, -1))}
+                                    aria-label={`Move video ${index + 1} up`}
+                                >
+                                    ↑
+                                </button>
+                                <button
+                                    type="button"
+                                    className="admin-button"
+                                    disabled={index === videos.length - 1}
+                                    onClick={() => setVideos((rows) => move(rows, index, 1))}
+                                    aria-label={`Move video ${index + 1} down`}
+                                >
+                                    ↓
+                                </button>
+                                <button
+                                    type="button"
+                                    className="admin-button admin-button-danger"
+                                    onClick={() => setVideos((rows) => rows.filter((_, i) => i !== index))}
+                                >
+                                    Remove
+                                </button>
+                            </div>
+                        </div>
+                    );
+                })}
+                <div>
+                    <button type="button" className="admin-button" onClick={() => setVideos((rows) => [...rows, EMPTY_VIDEO])}>
+                        Add video
+                    </button>
                 </div>
             </fieldset>
 

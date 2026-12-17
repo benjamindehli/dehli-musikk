@@ -51,12 +51,14 @@ function formValues(product: Product | undefined, slug: string | null, links: Pr
             captionNo: product?.additionalImageDescriptions?.[file]?.no ?? "",
             captionEn: product?.additionalImageDescriptions?.[file]?.en ?? ""
         })),
-        videoUrl: product?.video?.contentUrl ?? "",
-        videoUploadDate: product?.video?.uploadDate ?? "",
-        videoNameNo: product?.video?.name.no ?? "",
-        videoNameEn: product?.video?.name.en ?? "",
-        videoDescriptionNo: product?.video?.description.no ?? "",
-        videoDescriptionEn: product?.video?.description.en ?? "",
+        videos: (product?.videos ?? []).map((video) => ({
+            url: video.contentUrl,
+            uploadDate: video.uploadDate,
+            nameNo: video.name.no,
+            nameEn: video.name.en,
+            descriptionNo: video.description.no,
+            descriptionEn: video.description.en
+        })),
         equipment: links.filter((link) => link.productId === slug).map((link) => ({ equipmentId: link.equipmentId, relation: link.relation }))
     };
 }

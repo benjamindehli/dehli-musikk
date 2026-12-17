@@ -30,6 +30,12 @@ import { generateProductSnippet } from "helpers/richSnippetsGenerators";
 import { getProductReleases } from "helpers/instrumentReleases";
 import { getYouTubeId } from "helpers/youTube";
 
+// Data
+import videos from "data/videos";
+
+// Stylesheets
+import style from "components/partials/ProductVideos.module.scss";
+
 const Product = ({
     product,
     fullscreen = false,
@@ -105,7 +111,7 @@ const Product = ({
     };
 
     /*
-     * The demo video, which 15 of the 18 products have and none of them showed:
+     * The demo videos, which 16 of the 18 products have and none of them showed:
      * it went into the product's JSON-LD as a VideoObject and nowhere else, so
      * the only way to reach it from a product page was to already know it
      * existed. For a sampled instrument it is the thing that actually sells the
@@ -119,19 +125,32 @@ const Product = ({
      * i.ytimg.com on every product page, which is exactly what the facade
      * exists to avoid. It also costs nothing, because the candidate the browser
      * picks here is the one the main image above has already loaded.
+     *
+     * That only holds for the first video. Later ones would show the same photo
+     * again and look like repeats of the first, so they take their own frame
+     * from the video collection, which is served from this site like the
+     * product photo. Being further down, they load lazily. A video that is not
+     * in the collection yet falls back to the product photo.
      */
-    const renderVideo = (product: ProductData, image: ResponsiveImage) => {
-        const youTubeId = getYouTubeId(product.video?.contentUrl);
-        if (!youTubeId) return null;
-        return (
-            <ListItemVideo
-                videoTitle={product.video?.name?.[lang] ?? product.title}
-                thumbnailDescription={product.thumbnailDescription}
-                youTubeId={youTubeId}
-                image={image}
-                lang={lang}
-            />
-        );
+    const renderVideos = (product: ProductData, image: ResponsiveImage) => {
+        const items = (product.videos ?? []).flatMap((video, index) => {
+            const youTubeId = getYouTubeId(video.contentUrl);
+            if (!youTubeId) return [];
+            const collected = index > 0 ? videos.find((item) => item.youTubeId === youTubeId) : undefined;
+            return [
+                <ListItemVideo
+                    key={youTubeId}
+                    videoTitle={video.name?.[lang] ?? product.title}
+                    thumbnailDescription={collected ? collected.thumbnailDescription : product.thumbnailDescription}
+                    youTubeId={youTubeId}
+                    image={collected ? thumbnailImage("/data/videos/web", collected.thumbnailFilename, [350, 540]) : image}
+                    lazyPoster={index > 0}
+                    lang={lang}
+                />
+            ];
+        });
+        if (!items.length) return null;
+        return <div className={style.videos}>{items}</div>;
     };
 
     const renderReleasesList = (releases: LinkedRelease[], lang: Lang, product: ProductData) => {
@@ -205,7 +224,7 @@ const Product = ({
                     this runs on their machine should not have to scroll past
                     ten screenshots to find out. */}
                 {fullscreen ? <ProductSpecs product={product} lang={lang} /> : ""}
-                {fullscreen ? renderVideo(product, image) : ""}
+                {fullscreen ? renderVideos(product, image) : ""}
                 {fullscreen ? (
                     <ProductGallery
                         filenames={product.additionalImages ?? []}

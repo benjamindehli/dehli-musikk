@@ -1,5 +1,5 @@
 import type { Lang } from "lib/pageMetadata";
-import type { Product } from "types/content";
+import type { Product, ProductVideo } from "types/content";
 // Helpers
 import { formatContentAsString } from "./contentFormatter";
 import { getPlusOneYear } from "./dateFormatter";
@@ -92,19 +92,18 @@ function generateSoftwareApplicationProperties(product: Product) {
  * A product whose video is not in the collection keeps the authored fields, so
  * a demo added to a product before its video entry still says something true.
  */
-function generateProductVideoSnippet(product: Product, languageSlug: string, lang: Lang, productThumbnailSrc: string) {
-    if (!product.video) return null;
-    const youTubeId = getYouTubeId(product.video.contentUrl);
+function generateProductVideoSnippet(productVideo: ProductVideo, languageSlug: string, lang: Lang, productThumbnailSrc: string) {
+    const youTubeId = getYouTubeId(productVideo.contentUrl);
     const embedUrl = youTubeId ? `https://www.youtube.com/embed/${youTubeId}` : undefined;
     const demo = youTubeId ? videos.find((video) => video.youTubeId === youTubeId) : undefined;
 
     if (!demo) {
         return {
             "@type": "VideoObject",
-            name: product.video.name?.[lang],
-            description: product.video.description?.[lang],
+            name: productVideo.name?.[lang],
+            description: productVideo.description?.[lang],
             thumbnailUrl: productThumbnailSrc,
-            uploadDate: product.video.uploadDate ? `${product.video.uploadDate}T18:00:00Z` : undefined,
+            uploadDate: productVideo.uploadDate ? `${productVideo.uploadDate}T18:00:00Z` : undefined,
             embedUrl
         };
     }
@@ -142,7 +141,15 @@ export function generateProductSnippet(product: Product, languageSlug: string, s
         .filter(Boolean)
         .map((image) => `${WEBSITE_URL}/product-images/${image}`);
 
-    const video = generateProductVideoSnippet(product, languageSlug, selectedLanguageKey, productThumbnailSrc);
+    /*
+     * One video stays a single object, as it was before products could have
+     * several; more than one becomes an array, which video and subjectOf both
+     * accept.
+     */
+    const videoSnippets = (product.videos ?? []).map((productVideo) =>
+        generateProductVideoSnippet(productVideo, languageSlug, selectedLanguageKey, productThumbnailSrc)
+    );
+    const video = videoSnippets.length > 1 ? videoSnippets : videoSnippets[0];
 
     const softwareApplicationProperties = generateSoftwareApplicationProperties(product);
 

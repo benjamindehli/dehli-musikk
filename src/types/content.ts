@@ -87,6 +87,15 @@ export type Release = {
 /** A release paired with the id the linked data referred to it by. */
 export type LinkedRelease = Release & { releaseId: string };
 
+/** A demo video on a product page. */
+export type ProductVideo = {
+    name: Localized;
+    description: Localized;
+    /** Date only, e.g. "2026-03-01". The snippet appends a time. */
+    uploadDate: string;
+    contentUrl: string;
+};
+
 export type Product = {
     /** Epoch milliseconds, and the sort key for "latest". */
     timestamp: number;
@@ -153,18 +162,12 @@ export type Product = {
     additionalImageDescriptions?: Record<string, Localized | undefined>;
     documentationLink?: ContentLink;
     /*
-     * A demo video, on 15 of the 18 products. Becomes a VideoObject in the
-     * product's JSON-LD, attached through `video` on the software products and
-     * `subjectOf` on the patch libraries, which are Products but not
-     * CreativeWorks.
+     * Demo videos, on 16 of the 18 products, in the order the page shows them.
+     * Each becomes a VideoObject in the product's JSON-LD, attached through
+     * `video` on the software products and `subjectOf` on the patch libraries,
+     * which are Products but not CreativeWorks.
      */
-    video?: {
-        name: Localized;
-        description: Localized;
-        /** Date only, e.g. "2026-03-01". The snippet appends a time. */
-        uploadDate: string;
-        contentUrl: string;
-    };
+    videos?: ProductVideo[];
     /*
      * As on Release: the sitemap prefers it over timestamp, and none of the 18
      * products has one.

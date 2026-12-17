@@ -215,6 +215,13 @@ body {
     align-items: flex-end;
 }
 
+/* One demo video's fields, kept apart from the next one's. */
+.admin-video + .admin-video {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid #ddd;
+}
+
 .admin-form label.admin-narrow {
     flex: 0 0 6rem;
 }
