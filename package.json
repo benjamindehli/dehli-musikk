@@ -46,6 +46,7 @@
         "skills:build": "node scripts/agent-skills.mjs",
         "worker:test": "node --test \"worker/test/*.test.mjs\"",
         "deploy:install": "npm ci --prefix deploy --ignore-scripts --no-audit --no-fund",
+        "deploy:outdated": "npm outdated --prefix deploy",
         "worker:dev": "deploy/node_modules/.bin/wrangler dev --config worker/wrangler.jsonc",
         "worker:deploy": "deploy/node_modules/.bin/wrangler deploy --config worker/wrangler.jsonc"
     },

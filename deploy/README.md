@@ -20,7 +20,15 @@ would then install all of it too, and the build job is where untrusted code
 
 ## Updating
 
-Dependabot opens a pull request for this folder monthly. By hand:
+Yarn at the root does not see this folder, so it never lists these two as
+outdated. From the root, `yarn deploy:outdated` does (it runs `npm outdated`
+here, and exits non-zero when something is behind, as npm does).
+
+Dependabot opens a pull request for this folder monthly, but only for minor and
+patch releases: majors are ignored in `.github/dependabot.yml`, so a new major
+of either CLI only ever shows up in `yarn deploy:outdated`. Read its changelog
+for anything touching `deploy --only hosting`, service-account auth or
+`firebase.json` before taking it. By hand:
 
 ```bash
 cd deploy
@@ -34,20 +42,21 @@ way, the release fails at the deploy step rather than deploying anything wrong.
 
 ## Advisories that cannot be fixed here
 
-As of firebase-tools 15.38.1, `npm audit` in this folder still reports moderate
-advisories in firebase-tools' own dependencies, and a high one in `tar`. None
-has a fix this folder can take: each needs a major version that firebase-tools'
-declared ranges exclude (`@google-cloud/pubsub` ^5 keeps `@opentelemetry/core`
-on 1.x, and `tar` is held at ^7). `npm audit` suggests "fixing" them by
-downgrading firebase-tools to 13.11.2, which is not a fix.
+firebase-tools 16 cleared the high `tar` advisory and the
+`@opentelemetry/core` one (GHSA-8988-4f7v-96qf) that 15.x carried: it moved to
+`tar` ^8 and `@google-cloud/pubsub` ^6, which brings `@opentelemetry/core` 2.x.
+If the `@opentelemetry/core` alert was dismissed in GitHub as not reachable, it
+should now close as fixed.
 
-None is reachable from how the release uses the CLI. `firebase deploy --only
-hosting` uploads files the build produced: it serves no HTTP, so the
-OpenTelemetry baggage-header issue (GHSA-8988-4f7v-96qf) has no request to read
-headers from, and it extracts no archives, so the `tar` extraction issues have
-nothing to extract. They go away when firebase-tools raises those ranges;
-Dependabot's monthly pull request will pick that up.
+As of firebase-tools 16.0.1, `npm audit` in this folder still reports seven
+moderate advisories, all one chain: `glob` 10 and the `minimatch` under it
+(GHSA-3g3m-2fjr-6pw4, GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4), pulled in by
+firebase-tools' own `archiver` and `exegesis`, whose declared ranges hold `glob`
+at 10. `npm audit` suggests "fixing" them by downgrading firebase-tools to
+13.11.2, which is not a fix.
 
-The same is why Dependabot's _security update_ for `@opentelemetry/core` fails on
-every run: there is no version it can move to. The alert is dismissed in
-GitHub as not reachable rather than left to fail.
+None is reachable from how the release uses the CLI. The `glob` advisory is in
+its command-line tool, which nothing here runs, and the `minimatch` ones need an
+attacker to supply the pattern, while the only patterns `firebase deploy --only
+hosting` matches are the `ignore` globs in our own `firebase.json`. They go away
+when those packages raise their ranges.
