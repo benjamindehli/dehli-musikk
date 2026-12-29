@@ -13,35 +13,80 @@ import type { Lang } from "lib/pageMetadata";
  * shape of registerTool changes under us the worst outcome must be that the
  * tools go unregistered, never a broken page.
  *
+ * The entry point has moved twice, so all three are tried, newest first:
+ * window.toolManager (tool described under naturalLanguageProperties, with an
+ * output schema), then document.modelContext and navigator.modelContext (flat
+ * tool). Only one is used, so a browser carrying two never sees the tools twice.
+ *
  * The tools themselves live in helpers/webMcpTools. This component only owns
  * registering and unregistering them.
  */
 
 import { useEffect } from "react";
 
-import { buildTools } from "helpers/webMcpTools";
+import { buildTools, toolAnnotations, toolOutputSchema } from "helpers/webMcpTools";
 
-/**
- * @param {{ lang: 'no' | 'en' }} props
- */
+type SiteTool = ReturnType<typeof buildTools>[number];
+type Registration = ModelContextToolHandle | Promise<unknown> | undefined;
+
+/* Keeps a rejected registration from surfacing as an unhandled rejection. */
+const warnOnRejection = (registration: Registration) => {
+    if (registration && typeof (registration as Promise<unknown>).then === "function") {
+        (registration as Promise<unknown>).then(undefined, (error) => console.warn("WebMCP tool was not registered:", error));
+    }
+};
+
+const registerWithToolManager = (toolManager: ToolManager, tools: SiteTool[], signal: AbortSignal): Registration[] => {
+    const registrations = tools.map(({ name, description, inputSchema, execute }) =>
+        // Aborting the signal is the only way to unregister in this draft
+        toolManager.registerTool!(
+            {
+                name,
+                naturalLanguageProperties: {
+                    description,
+                    inputSchema,
+                    outputSchema: toolOutputSchema,
+                    annotations: toolAnnotations
+                },
+                execute
+            },
+            { signal }
+        )
+    );
+    if (typeof toolManager.waitForToolsUntil === "function") {
+        // Asks agents to wait for the tool list until every registration has settled
+        toolManager.waitForToolsUntil(Promise.allSettled(registrations));
+    }
+    return registrations;
+};
+
+const registerWithModelContext = (modelContext: ModelContext, tools: SiteTool[], signal: AbortSignal): Registration[] =>
+    /*
+     * These drafts have moved between carrying the AbortSignal on the
+     * descriptor and taking it in an options bag, and between returning a
+     * handle, a promise and nothing. Supplying both and keeping whatever comes
+     * back means any of those shapes unregisters.
+     */
+    tools.map((tool) => modelContext.registerTool!({ ...tool, signal }, { signal }));
+
 const WebMcpTools = ({ lang }: { lang: Lang }) => {
     useEffect(() => {
-        const modelContext = typeof navigator !== "undefined" ? navigator.modelContext : undefined;
-        if (!modelContext || typeof modelContext.registerTool !== "function") return undefined;
+        if (typeof window === "undefined") return undefined;
+
+        const toolManager = window.toolManager;
+        const modelContext = document.modelContext || navigator.modelContext;
+        const useToolManager = typeof toolManager?.registerTool === "function";
+        if (!useToolManager && typeof modelContext?.registerTool !== "function") return undefined;
 
         const controller = new AbortController();
-        const handles: (ModelContextToolHandle | undefined)[] = [];
+        let registrations: Registration[] = [];
 
         try {
-            for (const tool of buildTools(lang)) {
-                /*
-                 * The draft has moved between carrying the AbortSignal on the
-                 * descriptor and taking it in an options bag, and between
-                 * returning a handle and returning nothing. Supplying both and
-                 * keeping whatever comes back means either shape unregisters.
-                 */
-                handles.push(modelContext.registerTool({ ...tool, signal: controller.signal }, { signal: controller.signal }));
-            }
+            const tools = buildTools(lang);
+            registrations = useToolManager
+                ? registerWithToolManager(toolManager!, tools, controller.signal)
+                : registerWithModelContext(modelContext!, tools, controller.signal);
+            registrations.forEach(warnOnRejection);
         } catch (error) {
             // An unsupported signature must not take the page down with it
             console.warn("WebMCP tools were not registered:", error);
@@ -49,8 +94,9 @@ const WebMcpTools = ({ lang }: { lang: Lang }) => {
 
         return () => {
             controller.abort();
-            for (const handle of handles) {
+            for (const registration of registrations) {
                 try {
+                    const handle = registration as ModelContextToolHandle | undefined;
                     if (typeof handle?.unregister === "function") handle.unregister();
                 } catch {
                     // Already gone, or a shape that never needed unregistering

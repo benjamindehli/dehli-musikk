@@ -53,6 +53,32 @@ const translations: Record<Lang, Translations> = {
 const textResult = (text: string) => ({ content: [{ type: "text", text }] });
 
 /*
+ * What every tool returns: the MCP-style text result above. The current draft
+ * (window.toolManager) requires an output schema, so it is spelled out here
+ * once rather than per tool.
+ */
+export const toolOutputSchema = {
+    type: "object",
+    properties: {
+        content: {
+            type: "array",
+            items: {
+                type: "object",
+                properties: {
+                    type: { type: "string", enum: ["text"] },
+                    text: { type: "string" }
+                },
+                required: ["type", "text"]
+            }
+        }
+    },
+    required: ["content"]
+};
+
+/* All three tools only read this site's own published content. */
+export const toolAnnotations = { effectHint: "none", outputTrustHint: "trusted", audienceHint: "user" };
+
+/*
  * Resolves a caller-supplied page reference to a same-origin URL, or null.
  *
  * Without the origin check, read_dehli_musikk_page would fetch any URL an agent
