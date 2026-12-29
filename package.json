@@ -1,6 +1,6 @@
 {
     "name": "dehli-musikk",
-    "version": "2.24.2",
+    "version": "2.24.3",
     "private": true,
     "dependencies": {
         "@fortawesome/free-brands-svg-icons": "^7.3.1",
