@@ -597,10 +597,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@isaacs/nonrecursive-glob-match@npm:^1.1.14":
-  version: 1.1.14
-  resolution: "@isaacs/nonrecursive-glob-match@npm:1.1.14"
-  checksum: 10c0/34808cc6563d1768c67ee57347c6dc49cbc62c27d7e436282c33b825ea25e13cccf31eb40b655cae99ed821da43d3d9d05bbb4b247ddeae4ecfb10df73d33aa9
+"@isaacs/nonrecursive-glob-match@npm:^1.1.15":
+  version: 1.1.15
+  resolution: "@isaacs/nonrecursive-glob-match@npm:1.1.15"
+  checksum: 10c0/b6f8d858ac06ab85504438b9e89f0c88491487719a2a83e0157bff9dc539a6958fa1b4e63c7c9b385263a7d839bb416bfed6f7154df632aaecdce64f8ae9d7c8
   languageName: node
   linkType: hard
 
@@ -1600,12 +1600,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"baseline-browser-mapping@npm:^2.11.45, baseline-browser-mapping@npm:^2.9.19":
-  version: 2.11.46
-  resolution: "baseline-browser-mapping@npm:2.11.46"
+"baseline-browser-mapping@npm:^2.11.46, baseline-browser-mapping@npm:^2.9.19":
+  version: 2.11.47
+  resolution: "baseline-browser-mapping@npm:2.11.47"
   bin:
     baseline-browser-mapping: dist/cli.cjs
-  checksum: 10c0/223b326d92e2940c5ca2cd1bc339718d20179e51d8ed5c688ab4fc0b72103f8865861cae1662b36af598e206123e7a30cc3e979e5126b365f6f1046317303358
+  checksum: 10c0/8cdc984c59f29aeae1169118c1e1b7790ce7542c83294031ad0a8879939b883629e68a36f9d08987fcacdb94f16c687ec42d27baccbd906dcfdf2dde17d58898
   languageName: node
   linkType: hard
 
@@ -1638,17 +1638,17 @@ __metadata:
   linkType: hard
 
 "browserslist@npm:^4.24.0":
-  version: 4.30.0
-  resolution: "browserslist@npm:4.30.0"
+  version: 4.30.1
+  resolution: "browserslist@npm:4.30.1"
   dependencies:
-    baseline-browser-mapping: "npm:^2.11.45"
+    baseline-browser-mapping: "npm:^2.11.46"
     caniuse-lite: "npm:^1.0.30001835"
-    electron-to-chromium: "npm:^1.5.513"
-    node-releases: "npm:^2.0.70"
-    update-browserslist-db: "npm:^1.4.0"
+    electron-to-chromium: "npm:^1.5.517"
+    node-releases: "npm:^2.0.72"
+    update-browserslist-db: "npm:^1.4.1"
   bin:
     browserslist: cli.js
-  checksum: 10c0/87264522d89744c2078ec23130ecde05a666cf2460e26e5a6f510f7208686ea5ab26d7302bdd4bbfca38dfeff844608028f9ac9716fa9ce5a06ff4c01e6a18b8
+  checksum: 10c0/ebab56e703eaa447e744ab8ac9a7fc55b53838fd4db18417875960d400748a6c27f51172f1847b811a99335d633c55febbb789d2da4416b49dfe9a253713e40e
   languageName: node
   linkType: hard
 
@@ -1890,10 +1890,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"electron-to-chromium@npm:^1.5.513":
-  version: 1.5.515
-  resolution: "electron-to-chromium@npm:1.5.515"
-  checksum: 10c0/545ffb14cb1e6f2f4f595ca0f8d949a12f18b71a74d68e2650636a7ccca0f8ff0648c63305cebbd541a07a4c302679b026f5b67effc28e9916e3064a0f65f45f
+"electron-to-chromium@npm:^1.5.517":
+  version: 1.5.518
+  resolution: "electron-to-chromium@npm:1.5.518"
+  checksum: 10c0/96d69f1cfca499094713b098023efe54fd8f5ed3a8f03809146946d60825fbf80b7f05e8b4d73b2bad0323f9f1c3aae0b20f460d6d2cb91215eaa23c8f6dec54
   languageName: node
   linkType: hard
 
@@ -2719,9 +2719,9 @@ __metadata:
   linkType: hard
 
 "ignore@npm:^7.0.5":
-  version: 7.0.18
-  resolution: "ignore@npm:7.0.18"
-  checksum: 10c0/7aaf2c46f9cc1f5324025e649dddb523c831ed7b0d24c7559b46e6c44cd950b411d362d443cdc6834987bb0a6574ef44c4bee23b587d55b698cbc69ea37dcfb7
+  version: 7.0.19
+  resolution: "ignore@npm:7.0.19"
+  checksum: 10c0/bb90b254a456a556d54e942fec77231cff2e60c4b7e9b3c313f7d76f88419828111c298a89627900ef744c1464c7b70843a74fe4c077b7524c5697c852674772
   languageName: node
   linkType: hard
 
@@ -3187,12 +3187,12 @@ __metadata:
   linkType: hard
 
 "minimatch@npm:^11.0.1, minimatch@npm:^11.0.5":
-  version: 11.0.31
-  resolution: "minimatch@npm:11.0.31"
+  version: 11.0.33
+  resolution: "minimatch@npm:11.0.33"
   dependencies:
-    "@isaacs/nonrecursive-glob-match": "npm:^1.1.14"
+    "@isaacs/nonrecursive-glob-match": "npm:^1.1.15"
     brace-expansion: "npm:^5.1.6"
-  checksum: 10c0/9117250396cee1f71bb6e191f76193fe0ed802e955913ca6dfe0f4dc7b0858a340f729abb34ca235043edb805e59126a120830d60d3cbbd5a9dfa7ed34dc4a34
+  checksum: 10c0/ae1b4ae52bffefdcf7e991e20e9b72c902c076cecf749ddffd7e266b708404a172fe4a7b51d20fa16110b4518fa585daa12392b6d03acad2ea3c226d77f0cb77
   languageName: node
   linkType: hard
 
@@ -3347,10 +3347,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"node-releases@npm:^2.0.70":
-  version: 2.0.71
-  resolution: "node-releases@npm:2.0.71"
-  checksum: 10c0/858f5ae67acdf09b890d0cac3183dda66724fd77385cec09c6c8713f7ef6e0d9777a8dfb1c789a47741801ecf3c1aa2ca4bf05bc2244e1c4ba604ecae53004bf
+"node-releases@npm:^2.0.72":
+  version: 2.0.72
+  resolution: "node-releases@npm:2.0.72"
+  checksum: 10c0/a74730aceec76720c30cc1229255d09ad6fa33e3ac51abe00b6b3f85789d283de661c8c7f309bc730cff05c984badf965ec37f97fa5df81c4fcb90514a897a77
   languageName: node
   linkType: hard
 
@@ -4128,9 +4128,9 @@ __metadata:
   linkType: hard
 
 "tar@npm:^8.0.2":
-  version: 8.2.3
-  resolution: "tar@npm:8.2.3"
-  checksum: 10c0/a77d440c82e2bca987b5213d13d93cf631f8b907fc96acdc304d8ff0edb195ab37f042c891bd45f7fe9ce82c692c8ee04f2c7bdb9f370d47e70fbe827a3cc2aa
+  version: 8.2.5
+  resolution: "tar@npm:8.2.5"
+  checksum: 10c0/ec1c77f88537fbc9ec6f8c991266e1ff2b241ee86c600600db7b14014bd46cf72400adaeeac214dd0559c4a52f7222599323037a50db0cd3787b15b8d54dd40b
   languageName: node
   linkType: hard
 
@@ -4376,7 +4376,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"update-browserslist-db@npm:^1.4.0":
+"update-browserslist-db@npm:^1.4.1":
   version: 1.4.1
   resolution: "update-browserslist-db@npm:1.4.1"
   dependencies:
